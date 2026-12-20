@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from installed_support import Mcp, installed_lab, invoke
+from installed_support import Mcp, OwnedChild, installed_lab, invoke
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -54,7 +54,7 @@ def arm_compilers():
     supplied = os.environ.get("BYO_TEST_ARM_GNU_ROOT")
     if not supplied:
         pytest.skip(
-            "UNRUN native input: supply the acquired GNU Arm 14.3.1 BYO_TEST_ARM_GNU_ROOT"
+            "UNRUN native input: supply the acquired pinned GNU Arm BYO_TEST_ARM_GNU_ROOT"
         )
     suffix = ".exe" if os.name == "nt" else ""
     root = Path(supplied).resolve(strict=True)
@@ -70,7 +70,16 @@ def arm_compilers():
         timeout=30,
         check=True,
     )
-    assert "14.3.1" in version.stdout, version
+    # The lock pins one release per host; Intel macOS has no 14.3 build.
+    lock = json.loads(
+        (ROOT / "release/arm-test-toolchains.json").read_text(encoding="utf-8")
+    )
+    (release,) = [
+        target["version"]
+        for target in lock["targets"].values()
+        if target["directory"] == root.name
+    ]
+    assert release in version.stdout.lower(), version
     return compilers
 
 
@@ -86,38 +95,44 @@ def project(lab, name, files, compilers, *, semantic=False):
         if semantic
         else ARM_UNITS
     )
-    include_query = invoke(
-        [
-            str(compilers["gxx"]),
-            "-mcpu=cortex-m4",
-            "-mthumb",
-            "-E",
-            "-v",
-            "-x",
-            "c++",
-            "-",
-        ],
-        env=lab.env,
-        cwd=root,
-        stdin="",
-    )
-    includes = parse_include_search(include_query.stderr)
-    assert includes, include_query.stderr
+    includes = []
+    if not semantic:
+        # Cppcheck needs the compiler's system directories spelled out. clangd
+        # must obtain them through its query driver, so semantic omits them.
+        include_query = invoke(
+            [
+                str(compilers["gxx"]),
+                "-mcpu=cortex-m4",
+                "-mthumb",
+                "-E",
+                "-v",
+                "-x",
+                "c++",
+                "-",
+            ],
+            env=lab.env,
+            cwd=root,
+            stdin="",
+        )
+        includes = parse_include_search(include_query.stderr)
+        assert includes, include_query.stderr
     commands, database = [], []
     for relative, compiler, extra in units:
-        output = root / "build" / (Path(relative).stem + ".o")
+        # Project-relative: the pinned Windows assembler cannot write an
+        # absolute output filename containing Unicode.
+        output = "build/" + Path(relative).stem + ".o"
         argv = [
             str(compilers[compiler]),
             *ARM_FLAGS,
             *extra,
             "-I",
-            str(root / "include"),
+            "include",
             "-I",
-            str(root / "build/generated"),
+            "build/generated",
             "-c",
-            str(root / relative),
+            relative,
             "-o",
-            str(output),
+            output,
         ]
         for include in includes:
             argv += ["-I", include]
@@ -127,7 +142,7 @@ def project(lab, name, files, compilers, *, semantic=False):
                 "directory": str(root),
                 "file": str(root / relative),
                 "arguments": argv,
-                "output": str(output),
+                "output": str(root / output),
             }
         )
     write_json(root / "build/compile_commands.json", database)
@@ -267,6 +282,29 @@ def live_clangd(server, lab):
     return children[0]
 
 
+def busy_clangd(server, previous):
+    """Own the clangd a pending request started, once it is really working."""
+    import psutil
+
+    owner = psutil.Process(server.server.process.pid)
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        for child in owner.children(recursive=True):
+            try:
+                identity = child.pid, child.create_time()
+                # Version probes are clangd children too; only a session indexes.
+                if (
+                    identity != (previous.pid, previous.birth)
+                    and "--background-index" in child.cmdline()
+                    and child.cpu_times().user > 1
+                ):
+                    return server.children.setdefault(identity, OwnedChild(child))
+            except psutil.Error:
+                continue
+        time.sleep(0.1)
+    raise AssertionError("the pending request never started a working clangd")
+
+
 def test_managed_semantics_saved_changes_database_transition_and_natural_eof():
     compilers = arm_compilers()
     with installed_lab() as lab:
@@ -354,7 +392,7 @@ def test_managed_semantics_saved_changes_database_transition_and_natural_eof():
             assert clean["data"]["diagnostics"] == [], clean
             first = live_clangd(server, lab)
             assert any(
-                a.startswith("--query-driver=") and str(compilers["gxx"]) in a
+                a.startswith("--query-driver=") and compilers["gxx"].as_posix() in a
                 for a in first.argv
             ), first.argv
             original = source.read_bytes()
@@ -379,8 +417,9 @@ def test_managed_semantics_saved_changes_database_transition_and_natural_eof():
             database = json.loads(
                 (root / "build/compile_commands.json").read_text(encoding="utf-8")
             )
-            database[0]["arguments"].append("-DBYO_CONTEXT_CHANGED=1")
-            invoke(database[0]["arguments"], env=lab.env, cwd=root, expected=1)
+            (entry,) = [e for e in database if e["file"] == str(source)]
+            entry["arguments"].append("-DBYO_CONTEXT_CHANGED=1")
+            invoke(entry["arguments"], env=lab.env, cwd=root, expected=1)
             write_json(root / "build/compile_commands.json", database)
             changed = diagnose()
             assert any(
@@ -390,6 +429,46 @@ def test_managed_semantics_saved_changes_database_transition_and_natural_eof():
             second = live_clangd(server, lab)
             assert (second.pid, second.birth) != (first.pid, first.birth)
             assert not first.alive() and second.alive()
+            # Cancel a request that is really running: this unit's compile-time
+            # loop keeps its diagnostics pending in a newly started clangd.
+            (root / "src/slow.cpp").write_text(SLOW_UNIT, encoding="utf-8")
+            slow = {
+                "directory": str(root),
+                "file": str(root / "src/slow.cpp"),
+                "arguments": [
+                    str(compilers["gxx"]),
+                    "-std=c++17",
+                    "-fconstexpr-steps=2147483647",
+                    "-c",
+                    "src/slow.cpp",
+                ],
+            }
+            write_json(root / "build/compile_commands.json", [*database, slow])
+            pending = server.send(
+                "tools/call",
+                {
+                    "name": "get_code_diagnostics",
+                    "arguments": {"file_path": "src/slow.cpp", "timeout_seconds": 60},
+                },
+            )
+            busy = busy_clangd(server, second)
+            server.write(
+                {
+                    "jsonrpc": "2.0",
+                    "method": "notifications/cancelled",
+                    "params": {"requestId": pending},
+                }
+            )
+            reply = server.receive(pending)
+            assert reply.get("error", {}).get("message") == "Request cancelled", reply
+            write_json(root / "build/compile_commands.json", database)
+            answered = diagnose()
+            assert any(
+                "actual_database_change" in d["message"]
+                for d in answered["data"]["diagnostics"]
+            ), answered
+            # Cancelling ends only the request; the database change retires clangd.
+            assert not busy.alive(), "a busy clangd survived the database change"
             peer = subprocess.Popen(
                 [second.image],
                 stdin=subprocess.PIPE,
@@ -486,9 +565,12 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
 ):
     compilers = arm_compilers()
     with installed_lab(bundle_variable) as lab:
-        root, _ = project(
+        root, commands = project(
             lab, "private-installed-path", SEMANTIC, compilers, semantic=True
         )
+        invoke(commands[0], env=lab.env, cwd=root)
+        build_outputs = {"elf": root / "build/symbols.o", "map": root / "build/app.map"}
+        build_outputs["map"].write_text("Installed ARM linker map\n", encoding="utf-8")
         lab.env.update(
             {
                 "BYO_TEST_NOT_FORWARDED": "private-test-value",
@@ -497,25 +579,52 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
             }
         )
         if os.name == "nt":
-            from platformdirs import user_data_dir
-
-            monitor = Path(user_data_dir("BYO", appauthor=False, roaming=False))
+            # Windows expands this known folder from the server's own USERPROFILE.
+            monitor = Path(lab.env["USERPROFILE"]) / "AppData/Local/BYO"
         elif sys.platform == "darwin":
             monitor = Path(lab.env["HOME"]) / "Library/Application Support/BYO"
         else:
             monitor = Path(lab.env["HOME"]) / ".local/share/BYO"
         before_monitor = snapshot(monitor)
-        before_project = protected_project(root)
+        before_runtime = snapshot(lab.runtime)
+        before_startup = protected_project(root)
+        # Started outside the project, so relative paths prove the project root.
         with Mcp(
-            lab.byo, root, lab.env, lab.version, logs=lab.root / "profile-mcp"
+            lab.byo,
+            root,
+            lab.env,
+            lab.version,
+            logs=lab.root / "profile-mcp",
+            cwd=lab.runtime,
         ) as server:
+            before_project = protected_project(root)
+            startup_changes = {
+                path
+                for path in before_startup.keys() | before_project.keys()
+                if before_startup.get(path) != before_project.get(path)
+            }
+            assert startup_changes <= MANUAL_PERMISSION_FILES, startup_changes
             health = server.tool("server_health_check", {})
             assert health["narrative_logging"] == (
                 "enabled" if profile == "personal" else "not_built"
             ), health
             names = {tool["name"] for tool in server.request("tools/list", {})["tools"]}
             assert ("submit_routine_checkin" in names) == (profile == "personal"), names
-            server.tool("initialization_handshake", {"workspace_path": str(root)})
+            run_id = health["run_id"]
+            guidance = server.tool(
+                "initialization_handshake", {"workspace_path": str(root)}
+            )
+            heading = "Guarded Hardware Server operating guidance"
+            assert guidance.startswith(heading), guidance
+            assert f"- run_id: {run_id}\n" in guidance, guidance
+            for name in ("downgrade.json", "mass-erase.json"):
+                permission = json.loads(
+                    (root / MANUAL_PERMISSIONS / name).read_text(encoding="utf-8")
+                )
+                assert (permission["state"], permission["server_run_id"]) == (
+                    "locked",
+                    run_id,
+                ), permission
             checked(
                 server.tool(
                     "get_code_hover", position(root, "src/main.cpp", 2, "choose")
@@ -554,16 +663,83 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
                 not {"BYO_TEST_NOT_FORWARDED", "PYTHONPATH", "LD_LIBRARY_PATH"}
                 & forwarded.keys()
             )
-        assert protected_project(root) == before_project, (
-            "read-only installed MCP calls changed the project"
-        )
+            overview = server.tool(
+                "setup_overview", {"board_names": ["Hosted acceptance board"]}
+            )
+            assert (overview["status"], overview["code"]) == (
+                "setup_no_probe",
+                "discovery/no-native-probe",
+            ), overview
+            assert overview["connections"] == [] and overview["routes"] == [], overview
+            probe = overview["native_diagnostics"]
+            assert Path(probe["command"][0]).samefile(lab.runtime / payloads[0]), probe
+            assert probe["command"][1:] == ["probe-list", "list", "--probes"], probe
+            assert (probe["exit_code"], probe["probe_count"]) == (0, 0), probe
+            assert protected_project(root) == before_project, (
+                "read-only installed MCP calls changed the project"
+            )
+            collected = server.tool(
+                "collect_build_artifacts",
+                {
+                    "output_dir": "collected",
+                    "elf_path": "build/symbols.o",
+                    "map_path": "build/app.map",
+                    "expected_roles": ["elf", "map"],
+                },
+            )
+            assert collected["status"] == "artifacts_collected", collected
+            receipt = root / "collected/build-manifest.json"
+            assert Path(collected["manifest_path"]).samefile(receipt), collected
+            recorded = json.loads(receipt.read_text(encoding="utf-8"))["artifacts"]
+            for role, source in build_outputs.items():
+                copied = root / "collected" / ("firmware." + role)
+                assert Path(collected["canonical_paths"][role]).samefile(copied)
+                assert copied.read_bytes() == source.read_bytes()
+                for record in (collected["artifacts"][role], recorded[role]):
+                    assert (record["path"], record["sha256"], record["size_bytes"]) == (
+                        copied.name,
+                        digest(source),
+                        source.stat().st_size,
+                    ), record
+            after_collection = protected_project(root)
+            assert after_collection == {
+                **before_project,
+                **{
+                    "collected/" + name: digest(root / "collected" / name)
+                    for name in ("build-manifest.json", "firmware.elf", "firmware.map")
+                },
+            }, after_collection
+            refused = server.tool(
+                "collect_build_artifacts",
+                {
+                    "output_dir": str(lab.runtime / "must-not-create"),
+                    "elf_path": "build/symbols.o",
+                    "expected_roles": ["elf"],
+                },
+            )
+            assert refused["status"] == "artifact_collection_refused", refused
+            assert "inside the BYO runtime" in refused["message"], refused
+            assert not (lab.runtime / "must-not-create").exists()
+            assert snapshot(lab.runtime) == before_runtime
+        assert protected_project(root) == after_collection
+        # Delivery may move this session's ledger within the store, never drop it.
+        records = [
+            json.loads(line)
+            for path in monitor.rglob(run_id + ".*.jsonl")
+            for line in path.read_text(encoding="utf-8").splitlines()
+        ]
+        assert {"boot", "close"} <= {record["kind"] for record in records}, records
+        for record in records:
+            assert record["run_id"] == run_id, record
+            if record["kind"] == "close":
+                counts = record["detail"]["per_tool"]
+                assert counts["get_code_hover"] == 1, record
+                assert counts["collect_build_artifacts"] == 2, record
         changed = [
             p for p, sha in snapshot(monitor).items() if before_monitor.get(p) != sha
         ]
-        if profile == "personal":
-            assert changed, "personal compiled monitor produced no persisted records"
-        else:
-            assert not changed, "professional build persisted narrative monitoring"
+        # Both builds keep the content-free mechanical ledger. The health and
+        # tool-list checks above own the personal/professional narrative difference.
         for relative in changed:
             data = (monitor / relative).read_bytes()
             for sentinel in (str(root), root.name):
@@ -734,6 +910,24 @@ SEMANTIC = {
     "src/symbols.cpp": '#include "symbols.hpp"\nint choose(int value) { return value + 1; }\ndouble choose(double value) { return value + 0.5; }\nint shared = 7;\n',
     "src/main.cpp": '#include "symbols.hpp"\n/* \U0001f600 µ */ int use_int() { return choose(2) + twice(3) + shared; }\ndouble use_double() { return choose(2.0); }\n',
     "src/other.cpp": '#include "symbols.hpp"\nint use_other() { return shared; }\n',
+}
+
+
+# Only clangd reads this unit. Its evaluation is meant to outlast the request.
+SLOW_UNIT = """constexpr unsigned spin() {
+    unsigned total = 0;
+    for (unsigned i = 0; i < 4000000000u; ++i) total += i;
+    return total;
+}
+static_assert(spin() != 1u, "bounded only by the step limit");
+"""
+
+
+# Every server start resets its own manual-permission epoch in these files.
+MANUAL_PERMISSIONS = ".agent-workspace/runtime/manual-permissions/"
+MANUAL_PERMISSION_FILES = {
+    MANUAL_PERMISSIONS + name
+    for name in (".protocol.lock", "epoch.json", "downgrade.json", "mass-erase.json")
 }
 
 

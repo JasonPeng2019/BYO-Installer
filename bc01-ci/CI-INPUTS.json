@@ -1,17 +1,17 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "fixture-minimal-20261116-08",
-  "source_parent": "f8fd471a60ec6dd4f75e6160fb15ab600ef5ad30",
-  "predecessor_input_sha256": "c2b4615bf653f8db072aa1e566e33ef9d8a1f31734ccf040340f9e6eccd3416e",
+  "candidate": "bc16-source-repair-20261220-04",
+  "source_parent": "65d706e9bd551d13d80fdb1bddc4dc6f195c1171",
+  "predecessor_input_sha256": "dc416be202b122eca8dcb46633669adb77b20c989c102560658b2684579aaac3",
   "firmware_export": {
-    "commit": "f2e41e1ace3305c207d4a56d51d86f35c5793707",
-    "tree": "c10a84bc6e8a8d326d402100d6c5b99251a4f3fd"
+    "commit": "126c495809ec6ef0ba115ea2085ce81d2d80926d",
+    "tree": "c773910a2fc15db20570def55eaded1b191ece9e"
   },
   "installer_source": {
-    "base_commit": "28414b9f32a2e86435fb5fa29f09b0be2785718f",
+    "base_commit": "37a553656d731b24f2155838a29dda3b50e72c78",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
-  "verification_scope": "Standalone fixture minimization; source fixtures only; no product build, FR/FT, installed/client/model/hardware acceptance",
+  "verification_scope": "Exact source inputs for the BC16 prebuild candidate; product, installed, client, model and hardware checks pending",
   "files": {
     ".gitattributes": {
       "bytes": 98,
@@ -30,8 +30,8 @@
       "sha256": "a4d5a10881226ec06856ed1d2884e4c9a466b486ad3d4a23864b199901f702a6"
     },
     ".github/workflows/build-matrix.yml": {
-      "bytes": 58553,
-      "sha256": "db0625ea10ea4f9260a8415bd64952c8b7db9e63e897f55d6025e9599543b3a0"
+      "bytes": 59342,
+      "sha256": "776e336dda79f8f30e91554dd4a6a6639559f5214aaabd2f940d06f0f6fcc4ba"
     },
     ".github/workflows/channel-expiry.yml": {
       "bytes": 1416,
@@ -98,8 +98,8 @@
       "sha256": "613220a9ee63daee9c10620da36ea12a77c86c81f198c878e41dad2e4ad76cdf"
     },
     "Firmware MCP New/.github/workflows/code-analysis-portability.yml": {
-      "bytes": 8462,
-      "sha256": "0071ab60c2e52fd4f1bffd516cb87ff0cac88354204bcd4056c05e476cf12c0f"
+      "bytes": 8421,
+      "sha256": "ad0d81352aea65a1d527156633fb6dfb4e788cd1d0fe02dd2a84e3529ebb1c0b"
     },
     "Firmware MCP New/.gitignore": {
       "bytes": 468,
@@ -1946,8 +1946,8 @@
       "sha256": "bbf6b3ba41b005dd7b56a326838295bfce1b02e909cc2a05e0b142a3dfdcf280"
     },
     "launcher/src/code_analysis/process_posix.rs": {
-      "bytes": 48856,
-      "sha256": "833bda1b19cf202a6f2024c54bc63ff10102f5377ad02394a97dbbc99de4ca60"
+      "bytes": 48377,
+      "sha256": "18988034cb374894eb9349eca584ea3b8cf19668781a88eb075f837885e5d06c"
     },
     "launcher/src/code_analysis/process_posix_macos_observation_tests.rs": {
       "bytes": 5887,
@@ -1958,8 +1958,8 @@
       "sha256": "1abd6e6e8e019091e1c1627aa20c9d942b1ea1c0eb867b90ce8b258e3f45ddde"
     },
     "launcher/src/code_analysis/process_windows.rs": {
-      "bytes": 25598,
-      "sha256": "1d04e8a1bb7e8eb40b9dbfef22307fb938c2da57eb654d0a727ef894a64d74af"
+      "bytes": 25222,
+      "sha256": "1388cb9af577cb5a3b2cfb9e2f538fd2aa75d6f9a26115eabf11fa66ec42c3ec"
     },
     "launcher/src/code_analysis/receipt_consumer_tests.rs": {
       "bytes": 21579,
@@ -2022,8 +2022,8 @@
       "sha256": "98ea92cd6289d424bca0cb6856a3d28a0acf1a2194088c306802b76b4ec9634f"
     },
     "launcher/src/workflow.rs": {
-      "bytes": 44292,
-      "sha256": "30df566474aae6154e0da3d7aa646730a03a0413858bc46af82b87eeca887368"
+      "bytes": 44091,
+      "sha256": "36f8e1c51b8658d0c0175e9c699278cb4c6997ac07a58d6889dd560098afc486"
     },
     "launcher/tests/fixtures/code-analysis/.gitattributes": {
       "bytes": 8,
@@ -2286,8 +2286,8 @@
       "sha256": "9723473b1677f8736f150fd85fa0b7edee002d016a2f1fab173ebab8dd9b2486"
     },
     "release/scripts/installed_support.py": {
-      "bytes": 23044,
-      "sha256": "212387af2fdac7a462d035fd85ad8fbf1490e305f63b199b6ae8fcdac655ea0e"
+      "bytes": 23366,
+      "sha256": "dda369149e27bab2a924e6b77610bb14725d50d43809ff42cda9bb610c0b7384"
     },
     "release/scripts/native_formats.py": {
       "bytes": 28520,
@@ -2342,8 +2342,8 @@
       "sha256": "fe583b56493bee26fd975105911885ee455b977b0d10c00cf2823691f9c65657"
     },
     "release/scripts/test_installed_analysis.py": {
-      "bytes": 34254,
-      "sha256": "68774ce568e5b215f165f6d1070b73afe89a879682704e7e907c9baaf7140269"
+      "bytes": 43291,
+      "sha256": "04e964dc3e42327a68a5b67e7d31671dc1429db6dbfaf4786dad031a7d4b17df"
     },
     "release/scripts/test_installed_e2e.py": {
       "bytes": 44826,
@@ -2363,7 +2363,7 @@
     },
     "release/source-lock.json": {
       "bytes": 362,
-      "sha256": "da6b49cf94d25504e8c1490442e2086092912fa6c6401abbce40fc7f84a829d7"
+      "sha256": "df3afb06e84acdeca58845d4010db0fd0f9193d39376fa7da095c2ca24056721"
     },
     "rust-toolchain.toml": {
       "bytes": 90,

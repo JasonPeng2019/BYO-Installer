@@ -3,11 +3,11 @@
   "agent_workspace": {
     "repository": "JasonPeng2019/CodexClaudeWorkflow",
     "branch": "V1/C-Check-version",
-    "commit": "aaece1c5dc2f81aa6ff9c2ca93c66944f0520a1a"
+    "commit": "3f6e45f638aaf140584839700cbbf50f4c9a92cd"
   },
   "firmware_mcp": {
     "repository": "JasonPeng2019/BYO-Firmware-MCP",
     "branch": "chore/Proto-0.04",
-    "commit": "f2e41e1ace3305c207d4a56d51d86f35c5793707"
+    "commit": "126c495809ec6ef0ba115ea2085ce81d2d80926d"
   }
 }

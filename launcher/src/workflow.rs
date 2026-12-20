@@ -677,15 +677,6 @@ fn tool_verify(project: &Path, paths: &ProductPaths, arguments: &[String]) -> Re
     })
 }
 
-#[cfg(all(test, windows))]
-pub(crate) fn verify_for_owner_test(
-    project: &Path,
-    paths: &ProductPaths,
-    arguments: &[String],
-) -> Result<i32> {
-    tool_verify(project, paths, arguments)
-}
-
 #[derive(Serialize)]
 struct ReviewRecord<'a> {
     schema: u32,

@@ -1237,13 +1237,6 @@ mod tests {
         budget.configure(10.0).unwrap();
         let mut events = Vec::new();
         let outcome = run_owned(&argv, &root, &budget, &root, "analysis", &mut events, None);
-        let out = fs::read(root.join("analysis.stdout.log"));
-        let err = fs::read(root.join("analysis.stderr.log"));
-        let leaf_out = fs::read(root.join("leaf.stdout.log"));
-        let leaf_err = fs::read(root.join("leaf.stderr.log"));
-        // Retain the actual readiness marker before the original assertions
-        // and deletion below, including its absence on a failed owned command.
-        let readiness = fs::read_to_string(root.join("detached.json"));
         assert_eq!(outcome.unwrap(), 0);
         let child: Value =
             serde_json::from_slice(&fs::read(root.join("detached.json")).unwrap()).unwrap();

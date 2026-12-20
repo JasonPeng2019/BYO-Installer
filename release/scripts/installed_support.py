@@ -284,42 +284,52 @@ class OwnedChild:
 class Mcp:
     """One ordinary installed MCP connection, including natural-EOF assertions."""
 
-    def __init__(self, byo, project, env, version, *, logs, read_timeout=90):
+    def __init__(self, byo, project, env, version, *, logs, read_timeout=90, cwd=None):
         logs.mkdir(parents=True, exist_ok=True)
         self.path = logs / "protocol.jsonl"
         self.read_timeout = read_timeout
         self.server = start_initialized_mcp(
-            byo, project, env, version, diagnostics_path=logs / "stderr.log"
+            byo, project, env, version, cwd=cwd, diagnostics_path=logs / "stderr.log"
         )
         self.next_id = 1
         self.children = {}
         self.closed = False
 
-    def request(self, method, params):
-        self.next_id += 1
-        request = {
-            "jsonrpc": "2.0",
-            "id": self.next_id,
-            "method": method,
-            "params": params,
-        }
+    def write(self, message):
         process = self.server.process
-        assert process.stdin is not None and process.stdout is not None
+        assert process.stdin is not None
         with self.path.open("a", encoding="utf-8") as transcript:
-            transcript.write(json.dumps({"sent": request}, ensure_ascii=False) + "\n")
-            process.stdin.write(json.dumps(request, ensure_ascii=False) + "\n")
-            process.stdin.flush()
+            transcript.write(json.dumps({"sent": message}, ensure_ascii=False) + "\n")
+        process.stdin.write(json.dumps(message, ensure_ascii=False) + "\n")
+        process.stdin.flush()
+
+    def send(self, method, params):
+        """Start one request without waiting, so a scenario can cancel it."""
+        self.next_id += 1
+        self.write(
+            {"jsonrpc": "2.0", "id": self.next_id, "method": method, "params": params}
+        )
+        return self.next_id
+
+    def receive(self, request_id):
+        process = self.server.process
+        assert process.stdout is not None
+        with self.path.open("a", encoding="utf-8") as transcript:
             while True:
                 line = read_line(process.stdout, timeout=self.read_timeout)
                 transcript.write(line)
                 response = json.loads(line)
-                if response.get("id") == self.next_id:
-                    if "error" in response:
-                        raise AcceptanceFailure(f"{method}: {response['error']}")
-                    result = response.get("result")
-                    if not isinstance(result, dict):
-                        raise AcceptanceFailure(f"Malformed MCP result: {response}")
-                    return result
+                if response.get("id") == request_id:
+                    return response
+
+    def request(self, method, params):
+        response = self.receive(self.send(method, params))
+        if "error" in response:
+            raise AcceptanceFailure(f"{method}: {response['error']}")
+        result = response.get("result")
+        if not isinstance(result, dict):
+            raise AcceptanceFailure(f"Malformed MCP result: {response}")
+        return result
 
     def tool(self, name, arguments):
         result = self.request("tools/call", {"name": name, "arguments": arguments})

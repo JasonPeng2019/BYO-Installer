@@ -568,8 +568,6 @@ mod tests {
             &mut events,
             Some(Duration::from_millis(250)),
         );
-        let out = fs::read(root.join("version.stdout.log"));
-        let err = fs::read(root.join("version.stderr.log"));
         write_json(&root.join("owned-processes.json"), &events).unwrap();
         assert_eq!(outcome.unwrap_err().code, "analysis/timeout", "{events:?}");
         assert!(
@@ -611,10 +609,6 @@ mod tests {
             &mut events,
             None,
         );
-        let out = fs::read(root.join("owned-test.stdout.log"));
-        let err = fs::read(root.join("owned-test.stderr.log"));
-        let leaf_out = fs::read(root.join("leaf.stdout.log"));
-        let leaf_err = fs::read(root.join("leaf.stderr.log"));
         let error = outcome.unwrap_err();
         assert_eq!(error.code, "analysis/timeout");
         assert_eq!(events.last().unwrap()["cleanup"], "confirmed");

@@ -280,7 +280,7 @@ jobs:
           python release/scripts/acquire_arm_test_toolchain.py --expected-target "$EXPECTED_TARGET" --output "$RUNNER_TEMP/byo-arm-core" > release/build/analysis-evidence/arm-core.json
           export BYO_INSTALLED_BUNDLE="$GITHUB_WORKSPACE/release/dist/byo-$VERSION-$EXPECTED_TARGET"
           export BYO_TEST_WORKSPACE_SOURCE="$GITHUB_WORKSPACE/AgentWorkspace"
-          BYO_TEST_ARM_GNU_ROOT=$(python -c 'import json; print(json.load(open("release/build/analysis-evidence/arm-core.json"))["root"])')
+          BYO_TEST_ARM_GNU_ROOT=$(python -c 'import json, sys; sys.stdout.write(json.load(open("release/build/analysis-evidence/arm-core.json"))["root"])')
           export BYO_TEST_ARM_GNU_ROOT
           export BYO_TEST_FAILURES="$GITHUB_WORKSPACE/release/build/analysis-evidence/failed-inputs"
           uv run --no-sync --project "Firmware MCP New" python -m pytest -v release/scripts/test_installed_analysis.py --junitxml=release/build/analysis-evidence/installed.xml
@@ -295,6 +295,11 @@ jobs:
           BYO_TEST_FAILURES: ${{ github.workspace }}/release/build/final-acceptance/fixture-inputs
         run: |
           uv run --no-sync --project "Firmware MCP New" python -c "import os; from pathlib import Path; assert Path(os.environ['BYO_MCP_TEST_CLANGD_EXECUTABLE']).is_file(), 'native clangd prerequisite missing'"
+          # The installed step acquires this compiler. If that failed, the job is
+          # already failing and the ARM cases below report UNMET PREREQUISITE.
+          if BYO_MCP_TEST_ARM_GNU_ROOT=$(python -c 'import json, sys; sys.stdout.write(json.load(open("release/build/analysis-evidence/arm-core.json"))["root"])'); then
+            export BYO_MCP_TEST_ARM_GNU_ROOT
+          fi
           uv run --no-sync --project "Firmware MCP New" python -m pytest -c "Firmware MCP New/pytest.ini" -o addopts= --strict-markers -m 'not live' "Firmware MCP New/tests" --junitxml=release/build/final-acceptance/firmware-source.xml
 
       - name: Verify frozen inputs after native work
@@ -600,6 +605,11 @@ jobs:
           BYO_TEST_FAILURES: ${{ github.workspace }}/release/build/final-acceptance/fixture-inputs
         run: |
           uv run --no-sync --project "Firmware MCP New" --python "$BYO_BUILD_PYTHON" python -c "import os; from pathlib import Path; assert Path(os.environ['BYO_MCP_TEST_CLANGD_EXECUTABLE']).is_file(), 'native clangd prerequisite missing'"
+          # The installed step acquires this compiler. If that failed, the job is
+          # already failing and the ARM cases below report UNMET PREREQUISITE.
+          if BYO_MCP_TEST_ARM_GNU_ROOT=$("$BYO_BUILD_PYTHON" -c 'import json; print(json.load(open("release/build/analysis-evidence/arm-core.json"))["root"])'); then
+            export BYO_MCP_TEST_ARM_GNU_ROOT
+          fi
           uv run --no-sync --project "Firmware MCP New" --python "$BYO_BUILD_PYTHON" python -m pytest -c "Firmware MCP New/pytest.ini" -o addopts= --strict-markers -m 'not live' "Firmware MCP New/tests" --junitxml=release/build/final-acceptance/firmware-source.xml
 
       - name: Verify frozen inputs after native work
