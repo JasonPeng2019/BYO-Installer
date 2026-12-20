@@ -1,14 +1,14 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "bc16-source-repair-20261220-04",
-  "source_parent": "65d706e9bd551d13d80fdb1bddc4dc6f195c1171",
-  "predecessor_input_sha256": "dc416be202b122eca8dcb46633669adb77b20c989c102560658b2684579aaac3",
+  "candidate": "bc16-source-repair-20261220-05",
+  "source_parent": "014ec80e8dcbcad40246c59d778bbe5c9f9b5c39",
+  "predecessor_input_sha256": "8e5e26c23e2ab6ed0f09dcc2fa67057cdc78db50ddc89ab37f580d49b5d8e265",
   "firmware_export": {
     "commit": "126c495809ec6ef0ba115ea2085ce81d2d80926d",
     "tree": "c773910a2fc15db20570def55eaded1b191ece9e"
   },
   "installer_source": {
-    "base_commit": "37a553656d731b24f2155838a29dda3b50e72c78",
+    "base_commit": "bdfa4dbaff5341683b902a65cd4d2a635c88f008",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
   "verification_scope": "Exact source inputs for the BC16 prebuild candidate; product, installed, client, model and hardware checks pending",
@@ -1966,8 +1966,8 @@
       "sha256": "acaa1a47438a3daa730209fdaf96811b7dd6260a0f2d712236922d8b028b6d89"
     },
     "launcher/src/code_analysis/runtime.rs": {
-      "bytes": 49754,
-      "sha256": "8be157d207cb9bbdd4f9b524dbb8645ba7f210eab374f2adba60ab1f48cd2c84"
+      "bytes": 49780,
+      "sha256": "58cf820164bbe98da417d81f77f1b8b08d1249d99b2663488b020c6a4c05db83"
     },
     "launcher/src/code_analysis/xml.rs": {
       "bytes": 6419,

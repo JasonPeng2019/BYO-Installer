@@ -855,7 +855,8 @@ mod tests {
 
     #[test]
     fn invalid_mapping_refuses_after_valid_integrity_control() {
-        let cases: &[(&str, fn(&mut Value))] = &[
+        type Edit = fn(&mut Value);
+        let cases: &[(&str, Edit)] = &[
             ("unknown field", |v| {
                 v["programs"]["cppcheck"]["extra"] = json!(true)
             }),
