@@ -1,14 +1,14 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "bc16-source-repair-20261220-05",
-  "source_parent": "014ec80e8dcbcad40246c59d778bbe5c9f9b5c39",
-  "predecessor_input_sha256": "8e5e26c23e2ab6ed0f09dcc2fa67057cdc78db50ddc89ab37f580d49b5d8e265",
+  "candidate": "bc16-source-repair-20261220-06",
+  "source_parent": "4a97ce007846a8cffb3fda1a232ff067e2b6b482",
+  "predecessor_input_sha256": "58c33b61cb7941966414e6ac609ee27fb6c6ee58b9ec52bcdf6f353846607ee0",
   "firmware_export": {
     "commit": "126c495809ec6ef0ba115ea2085ce81d2d80926d",
     "tree": "c773910a2fc15db20570def55eaded1b191ece9e"
   },
   "installer_source": {
-    "base_commit": "bdfa4dbaff5341683b902a65cd4d2a635c88f008",
+    "base_commit": "da4dad2c417425fb58532fb93408c14346c672d6",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
   "verification_scope": "Exact source inputs for the BC16 prebuild candidate; product, installed, client, model and hardware checks pending",
@@ -30,8 +30,8 @@
       "sha256": "a4d5a10881226ec06856ed1d2884e4c9a466b486ad3d4a23864b199901f702a6"
     },
     ".github/workflows/build-matrix.yml": {
-      "bytes": 59342,
-      "sha256": "776e336dda79f8f30e91554dd4a6a6639559f5214aaabd2f940d06f0f6fcc4ba"
+      "bytes": 60532,
+      "sha256": "bea2a44be396eadab1884017c5aaafba054ccea8402bee194dafd9a9df2652d1"
     },
     ".github/workflows/channel-expiry.yml": {
       "bytes": 1416,
@@ -2342,8 +2342,8 @@
       "sha256": "fe583b56493bee26fd975105911885ee455b977b0d10c00cf2823691f9c65657"
     },
     "release/scripts/test_installed_analysis.py": {
-      "bytes": 43291,
-      "sha256": "04e964dc3e42327a68a5b67e7d31671dc1429db6dbfaf4786dad031a7d4b17df"
+      "bytes": 44844,
+      "sha256": "1cbc59ecec2f1f491c87680a199b26605f57aa9ea29a77fb1695deee920f74eb"
     },
     "release/scripts/test_installed_e2e.py": {
       "bytes": 44826,

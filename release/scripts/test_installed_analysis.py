@@ -50,6 +50,24 @@ def protected_project(root):
     }
 
 
+def live_project(root, clangd, sidecar):
+    """Every protected file except the ownership receipt of the live clangd.
+
+    The server keeps one receipt per running child and removes it after a confirmed
+    stop, so callers compare the closed project without this exception.
+    """
+    files = protected_project(root)
+    receipts = [p for p in files if p.startswith(".firm/runs/owned-processes/")]
+    assert len(receipts) == 1, receipts
+    path = root / receipts[0]
+    receipt = json.loads(path.read_text(encoding="utf-8"))
+    assert path.name == f"{clangd.pid}-{receipt['marker_id']}.json", (path, receipt)
+    assert (receipt["pid"], receipt["owner_pid"]) == (clangd.pid, sidecar.pid), receipt
+    assert Path(receipt["executable"]).samefile(clangd.image), receipt
+    del files[receipts[0]]
+    return files
+
+
 def arm_compilers():
     supplied = os.environ.get("BYO_TEST_ARM_GNU_ROOT")
     if not supplied:
@@ -268,12 +286,16 @@ def locations(value):
     }
 
 
-def live_clangd(server, lab):
-    children = [
+def clangds(server):
+    return [
         child
         for child in server.observe_children()
         if Path(child.image).name in ("clangd", "clangd.exe") and child.alive()
     ]
+
+
+def live_clangd(server, lab):
+    children = clangds(server)
     assert len(children) == 1, [(c.pid, c.image, c.argv) for c in children]
     relative = lab.manifest["platform"] == "windows"
     assert Path(children[0].image).samefile(
@@ -312,9 +334,10 @@ def test_managed_semantics_saved_changes_database_transition_and_natural_eof():
         for command in commands:
             invoke(command, env=lab.env, cwd=root)
         source = root / "src/main.cpp"
+        # clangd capitalizes the first letter of a message, so the marker is not first.
         source.write_bytes(
             source.read_bytes()
-            + b"\n#ifdef BYO_CONTEXT_CHANGED\n#error actual_database_change\n#endif\n"
+            + b"\n#ifdef BYO_CONTEXT_CHANGED\n#error BYO actual_database_change\n#endif\n"
         )
         config = json.loads((root / "byo-analysis.json").read_text(encoding="utf-8"))
         write_json(
@@ -323,6 +346,8 @@ def test_managed_semantics_saved_changes_database_transition_and_natural_eof():
         with Mcp(lab.byo, root, lab.env, lab.version, logs=lab.root / "mcp") as server:
             status = checked(server.tool("get_code_analysis_status", {}), root)
             assert status["data"]["executable_origin"] == "managed_runtime", status
+            assert status["data"]["session_state"] == "not_started", status
+            assert not clangds(server), "status alone started clangd"
             control = server.tool(
                 "get_code_diagnostics",
                 {"file_path": "src/main.cpp", "timeout_seconds": 60},
@@ -331,6 +356,7 @@ def test_managed_semantics_saved_changes_database_transition_and_natural_eof():
                 control["status"] == "incomplete"
                 and control["code"] == "analysis/compile-context-missing"
             ), control
+            assert "'cstdint' file not found" in control["warnings"], control
             write_json(root / "byo-analysis.json", config)
             query = position(root, "src/main.cpp", 2, "choose")
             definition = checked(
@@ -675,7 +701,8 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
             assert Path(probe["command"][0]).samefile(lab.runtime / payloads[0]), probe
             assert probe["command"][1:] == ["probe-list", "list", "--probes"], probe
             assert (probe["exit_code"], probe["probe_count"]) == (0, 0), probe
-            assert protected_project(root) == before_project, (
+            clangd = live_clangd(server, lab)
+            assert live_project(root, clangd, sidecars[0]) == before_project, (
                 "read-only installed MCP calls changed the project"
             )
             collected = server.tool(
@@ -701,7 +728,7 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
                         digest(source),
                         source.stat().st_size,
                     ), record
-            after_collection = protected_project(root)
+            after_collection = live_project(root, clangd, sidecars[0])
             assert after_collection == {
                 **before_project,
                 **{
@@ -721,6 +748,7 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
             assert "inside the BYO runtime" in refused["message"], refused
             assert not (lab.runtime / "must-not-create").exists()
             assert snapshot(lab.runtime) == before_runtime
+        # No exception here: a confirmed clangd stop also removes its receipt.
         assert protected_project(root) == after_collection
         # Delivery may move this session's ledger within the store, never drop it.
         records = [
@@ -905,10 +933,12 @@ ARM_UNITS = (
 DEFECT = b"\nint installed_defect(void) { int *p = 0; return *p; }\n"
 
 
+# The bare driver name gives clangd the C headers, such as newlib.h. Only the
+# allowlisted compiler query gives it the C++ ones, such as cstdint.
 SEMANTIC = {
     "include/symbols.hpp": '#pragma once\nint choose(int value);\ndouble choose(double value);\ntemplate<class T> T twice(T value) { return value + value; }\nextern int shared;\n#include <newlib.h>\nstatic_assert(sizeof(void *) == 4 && sizeof(_NEWLIB_VERSION) > 1, "ARM32 newlib target");\n',
     "src/symbols.cpp": '#include "symbols.hpp"\nint choose(int value) { return value + 1; }\ndouble choose(double value) { return value + 0.5; }\nint shared = 7;\n',
-    "src/main.cpp": '#include "symbols.hpp"\n/* \U0001f600 µ */ int use_int() { return choose(2) + twice(3) + shared; }\ndouble use_double() { return choose(2.0); }\n',
+    "src/main.cpp": '#include "symbols.hpp"\n/* \U0001f600 µ */ int use_int() { return choose(2) + twice(3) + shared; }\ndouble use_double() { return choose(2.0); }\n#include <cstdint>\nstd::uint32_t saved_width() { return 32; }\n',
     "src/other.cpp": '#include "symbols.hpp"\nint use_other() { return shared; }\n',
 }
 

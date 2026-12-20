@@ -215,10 +215,23 @@ jobs:
 
       - name: Actual generated macOS shell startup and preservation
         if: ${{ !cancelled() && runner.os == 'macOS' && steps.build-deps.outcome == 'success' }}
+        timeout-minutes: 20
         shell: bash
         run: |
-          if ! command -v fish; then brew install fish; fi
-          cargo test --manifest-path launcher/Cargo.toml --locked generated_profiles_execute_in_real_shell_startup_and_preserve_user_bytes -- --ignored --nocapture
+          # Homebrew has no Intel macOS bottle for fish, so brew can fall back to a
+          # long source build. The official app holds one universal fish for both Macs.
+          app="$RUNNER_TEMP/fish-app"
+          mkdir "$app"
+          curl --fail --location --silent --show-error --max-time 300 \
+            --output "$app.zip" \
+            https://github.com/fish-shell/fish-shell/releases/download/4.9.3/fish-4.9.3.app.zip
+          echo "3619fa92d540ed0dff4816594429290550d21b92226e0523457e5f0242c5e9a8  $app.zip" \
+            | shasum -a 256 --check -
+          unzip -q "$app.zip" -d "$app"
+          export PATH="$app/fish-4.9.3.app/Contents/Resources/base/usr/local/bin:$PATH"
+          command -v fish
+          fish --version
+          cargo +1.97.1 test --manifest-path launcher/Cargo.toml --locked generated_profiles_execute_in_real_shell_startup_and_preserve_user_bytes -- --ignored --nocapture
 
       - name: Native host firmware type check
         id: firmware-quality
@@ -418,6 +431,11 @@ jobs:
         if: ${{ !cancelled() && steps.firmware-checkout.outcome == 'success' && steps.workspace-checkout.outcome == 'success' }}
         shell: bash
         run: |
+          # The checkouts belong to the runner user, so this container's Git needs
+          # each exact path registered before the first command that reads them.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/AgentWorkspace"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/Firmware MCP New"
           "$BYO_BUILD_PYTHON" -B bc01-ci/verify_frozen_sources.py --phase before-native
 
       - name: Install pinned Linux build toolchains
@@ -427,9 +445,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(getconf GNU_LIBC_VERSION)" = "glibc 2.28"
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git config --global --add safe.directory "$GITHUB_WORKSPACE/AgentWorkspace"
-          git config --global --add safe.directory "$GITHUB_WORKSPACE/Firmware MCP New"
           tar --extract \
             --file /opt/_internal/static-libs-for-embedding-only.tar.xz \
             --directory /opt/_internal
@@ -441,7 +456,10 @@ jobs:
           chmod 0755 /tmp/rustup-init
           /tmp/rustup-init -y --profile minimal --default-toolchain 1.97.1
           "$BYO_BUILD_PYTHON" -m pip install --disable-pip-version-check uv==0.11.20
+          # The image carries its own uv. Later steps must find this pinned one first.
+          echo /opt/python/cp312-cp312/bin >> "$GITHUB_PATH"
           export PATH="$CARGO_HOME/bin:/opt/python/cp312-cp312/bin:$PATH"
+          rustup component add --toolchain 1.97.1 rustfmt clippy
           uv sync --project "Firmware MCP New" --locked --all-groups --python "$BYO_BUILD_PYTHON"
 
           uv run --no-sync --project "Firmware MCP New" --python "$BYO_BUILD_PYTHON" python -c "import pytest, pyocd_debug_mcp; print('pytest ready:', pytest.__version__)"
@@ -502,6 +520,8 @@ jobs:
         if: ${{ !cancelled() && steps.build-deps.outcome == 'success' }}
         shell: bash
         run: |
+          test "$(command -v uv)" = /opt/python/cp312-cp312/bin/uv
+          uv --version
           uv run --no-sync --project "Firmware MCP New" python -m pyright "Firmware MCP New/src"
 
       - name: Prepare pinned Linux analyzer and GCC runtime inputs
