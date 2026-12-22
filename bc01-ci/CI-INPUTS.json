@@ -1,17 +1,17 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "bc16-source-repair-20261220-06",
-  "source_parent": "4a97ce007846a8cffb3fda1a232ff067e2b6b482",
-  "predecessor_input_sha256": "58c33b61cb7941966414e6ac609ee27fb6c6ee58b9ec52bcdf6f353846607ee0",
+  "candidate": "october-fixes-restore-20261221-03",
+  "source_parent": "855f9157e6c2e0c9317e3c9f624202789c6da203",
+  "predecessor_input_sha256": "2cfb7cabb1eb9d198fc434e5df764b159c67a1723b981301b4aeb970ee35666c",
   "firmware_export": {
-    "commit": "126c495809ec6ef0ba115ea2085ce81d2d80926d",
-    "tree": "c773910a2fc15db20570def55eaded1b191ece9e"
+    "commit": "edc3b81f89e53660459dca9cef40a091907a18e5",
+    "tree": "4365f33fd53d313d8013af6793be3c1ef859ad4c"
   },
   "installer_source": {
-    "base_commit": "da4dad2c417425fb58532fb93408c14346c672d6",
+    "base_commit": "af485081dc2398727c54c155e4a50ae5a5720414",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
-  "verification_scope": "Exact source inputs for the BC16 prebuild candidate; product, installed, client, model and hardware checks pending",
+  "verification_scope": "Exact source inputs for the October fixes restore prebuild candidate; product, installed, client, model and hardware checks pending",
   "files": {
     ".gitattributes": {
       "bytes": 98,
@@ -98,8 +98,8 @@
       "sha256": "613220a9ee63daee9c10620da36ea12a77c86c81f198c878e41dad2e4ad76cdf"
     },
     "Firmware MCP New/.github/workflows/code-analysis-portability.yml": {
-      "bytes": 8421,
-      "sha256": "ad0d81352aea65a1d527156633fb6dfb4e788cd1d0fe02dd2a84e3529ebb1c0b"
+      "bytes": 8795,
+      "sha256": "b01eb6e19d89715fc5b830e27793fdc24b50434db710142ff9d23207a192ffba"
     },
     "Firmware MCP New/.gitignore": {
       "bytes": 468,
@@ -122,24 +122,24 @@
       "sha256": "de6138b7c60acb43f4090d0d7a1f9569e5cef5d8600f53e1c494c43b94234cdd"
     },
     "Firmware MCP New/README.md": {
-      "bytes": 8892,
-      "sha256": "7c7070e9fa342d7fa05ca09d7fe983a0dcbebae0997f8f3967e524da6a40855d"
+      "bytes": 11733,
+      "sha256": "da3d5865bf91ba2961c17339c6f9df1bd974c5e78d2fca0a8eeef60cea568dba"
     },
     "Firmware MCP New/SERVER_GUIDE.md": {
-      "bytes": 19582,
-      "sha256": "6bc4206cb8202636ec8e024ead3b52ff53cb5755fba4f0d169af96679b4b8d38"
+      "bytes": 24705,
+      "sha256": "7ff6052dab53403319f7ad489f367688d838eb840917a3c45aca9998c32c53a5"
     },
     "Firmware MCP New/design_charter.md": {
       "bytes": 20197,
       "sha256": "03347b0f7ce185922e07e373784a39d49f3a497c3ee8c35035bb3bfab5411bdb"
     },
     "Firmware MCP New/docs/architecture.md": {
-      "bytes": 27983,
-      "sha256": "e1a88f85b57cff0108a1fee1a8b61fa452fea486bc0bcedaacccfb7f32588b51"
+      "bytes": 28781,
+      "sha256": "3945358289546adf3b4840a5687a799582d9fc5eb3e85dd92c9b12efbd6ebe59"
     },
     "Firmware MCP New/docs/client-contract.md": {
-      "bytes": 18016,
-      "sha256": "1d519af3f04f2256b9ce683da37f726abb20f6640230da4db720d7d2cac244e0"
+      "bytes": 44946,
+      "sha256": "88219f41f5a9fcafed1637dfce6bf07930bd3520f6750d4b24bcc46fd7b979d6"
     },
     "Firmware MCP New/docs/code-analysis-contract-verification.md": {
       "bytes": 16216,
@@ -174,12 +174,12 @@
       "sha256": "27d1f17f5f4fbab6d7d74f6cf2aa9a651dc2e815a6df845aec29f6e0da18a624"
     },
     "Firmware MCP New/docs/plan-tool-contract.md": {
-      "bytes": 18179,
-      "sha256": "4d5da378b3d62decfa1b1bbb5be2c171ed8a3cd24f09cd21ea7bcb0c16c90b89"
+      "bytes": 19805,
+      "sha256": "17cf7fb6850342837abdf19d6c8442ba55b64334dd151156f8569ff44ad30935"
     },
     "Firmware MCP New/docs/server-reference.md": {
-      "bytes": 64222,
-      "sha256": "ba4272c497e8db879e48ff2db725f2918e0bc660446ce30fb125d7c43c7591a4"
+      "bytes": 70685,
+      "sha256": "27eededa7fcef605f575121444d72ff7ed8e7aee30cda0dd16ee36a61504cc0a"
     },
     "Firmware MCP New/fallback-support-evidence/README.md": {
       "bytes": 1522,
@@ -475,7 +475,7 @@
     },
     "Firmware MCP New/pyproject.toml": {
       "bytes": 1596,
-      "sha256": "33ee12cf9ea6c596d40bd78d8f406ac25880209382badaebed0cdee3ce891877"
+      "sha256": "3f1fe419fc926c28f0b50b64b0701b672f187744da99a3965366789539a690e0"
     },
     "Firmware MCP New/pytest.ini": {
       "bytes": 236,
@@ -799,7 +799,7 @@
     },
     "Firmware MCP New/src/pyocd_debug_mcp/__init__.py": {
       "bytes": 103,
-      "sha256": "24b0bdb9732e5e9b285617195eef3b75d88b1cccd110294ae0d552c5668a3e7f"
+      "sha256": "e355e38490e3dee144d95eacc7d0cc1e299c53de61b8771d6088e4c365a6a5d6"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/_analysis_native.py": {
       "bytes": 3833,
@@ -818,20 +818,20 @@
       "sha256": "23c3ce0969ba7aa4a9a6d30b4b0ec43b0b19d178fb9aceb2376b320cd516556b"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/adapters/provider_worker_runtime.py": {
-      "bytes": 17442,
-      "sha256": "7c672ccf60a0ee6d88ef7ad642a44d9513a536ae944d21a8bed2d634d995afd2"
+      "bytes": 18936,
+      "sha256": "cca92fad5749288c8a754944d5f7a6e1c90dbf2af7cc44f70273b04b310558a2"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/adapters/swd_interface.py": {
-      "bytes": 6746,
-      "sha256": "e770d80f02d414af09244f1a9d07d5bc8e2fe17a67f9d9f0f24b49d23299af58"
+      "bytes": 8387,
+      "sha256": "14484c0660b5f5d407e28b99d5991fc0c859f11db44fba87a1175897a1e7b520"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/adapters/swd_process.py": {
-      "bytes": 27557,
-      "sha256": "6299d34c67edf223d4c08e443c391943adf550aeef608e98892436c08b94f78e"
+      "bytes": 29378,
+      "sha256": "7ba00cac24f8a0829efedf62f97d179f1589531b4a2b182781b8da0118d98314"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/adapters/swd_pyocd.py": {
-      "bytes": 49882,
-      "sha256": "f857922440a424d8c776a686aa07a80cf4ab11efed893e69dd114323626cf712"
+      "bytes": 73915,
+      "sha256": "1f3deb9cdb05109628668981be9965079b0cc5677b07f0b628bb09cc85258476"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/adapters/uart_interface.py": {
       "bytes": 2946,
@@ -854,8 +854,8 @@
       "sha256": "2cd3db1c99dd0b58cd0bfa6266be938ed93895a2e48f869091d3046eec87b00d"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/capabilities/lite.py": {
-      "bytes": 15639,
-      "sha256": "1d5c34cb4534302284410e6943f6be272c47a6907e9cc3e8ed3f073ec6cf5808"
+      "bytes": 20892,
+      "sha256": "82a1f37287692296219610540647e67de41ed949dd33662e1201c7e8d98735ea"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/capabilities/manual_permission_helper.py": {
       "bytes": 10518,
@@ -866,16 +866,16 @@
       "sha256": "3efb5c4d73e40373d9708238536474a8e3f8bce2affd14f04f03005e8176eca1"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/capabilities/matrix.py": {
-      "bytes": 9914,
-      "sha256": "4f16e19e602bf04ba21cb5475d0c2617989d249279bf19a57eb05f223160f108"
+      "bytes": 9979,
+      "sha256": "c73e1be6d4155ffe417c588cd48bd38681efe3d5d176b492f8171aaece93166b"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/capabilities/policy.py": {
-      "bytes": 36957,
-      "sha256": "49e301ccf11b258035be15381590b966208f6a296d6e8ec6ba645b7858c7bb98"
+      "bytes": 41733,
+      "sha256": "2f8b61da96feaba67c189ae83050d2e049390db99a1c32ab1f1deb3396eb4577"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/capabilities/routing.py": {
-      "bytes": 17989,
-      "sha256": "d95a0439ea768f417f7e9da0eb3b8dc0554b4bdbb31bc657762709d7c6da3eea"
+      "bytes": 18680,
+      "sha256": "d52d9478a9f9bad1d88e9bb02cc6296a6c91aba90926d7e922d287b3dccc8ad7"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/code_analysis_config.py": {
       "bytes": 22933,
@@ -917,6 +917,10 @@
       "bytes": 15531,
       "sha256": "64cd957f630f123682a97fec1694900a0aa9d241b17aff9335edd3f8c164d551"
     },
+    "Firmware MCP New/src/pyocd_debug_mcp/flash_image.py": {
+      "bytes": 11976,
+      "sha256": "bddef1ac1aebc9e06a26c3a4ce5d6cae4d586964cb9cc06ea73db97cc4f66159"
+    },
     "Firmware MCP New/src/pyocd_debug_mcp/guardrails/__init__.py": {
       "bytes": 172,
       "sha256": "12d64f5df26a7f9e7cca88a46e58b34ef5ad76ad7a6649bed236510d79080528"
@@ -934,12 +938,12 @@
       "sha256": "668ee026f00c26f2e2e7f16ba96126e58663b81b7ae0797e0528571dbc4f38fd"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/guardrails/plan_defs.py": {
-      "bytes": 66951,
-      "sha256": "f94a8ac2bbec88c94f25376bae706c3029f6f60cd44dc06fc50665f6b6fba1ed"
+      "bytes": 72361,
+      "sha256": "2cde8e04f3ab808f3123040bccb0756a5e30c4e87628001396c2b06a7da5cdf0"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/guardrails/plan_engine.py": {
-      "bytes": 47654,
-      "sha256": "0e2f7b7d83044e9152ab57b2143da4f3af39dc8d6d5c42ceefc8e3f562469051"
+      "bytes": 54654,
+      "sha256": "ee7f54605bbdf3e3bb71c4f4be8e5391b16f241fb07433fcf31952ebcaac0545"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/guardrails/recover_gate.py": {
       "bytes": 2290,
@@ -974,16 +978,16 @@
       "sha256": "9dc545bc3046154c30bd7f5b132e6be8c893732e801c5d7f2a04461789807bad"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/kernel/operations.py": {
-      "bytes": 39810,
-      "sha256": "451960d0f5340dfaef02abd70caae8a23a82588eb53c2ccddd61c85f9d60ba08"
+      "bytes": 42385,
+      "sha256": "46fcdded82163d7de8d5259db6048fa557e6633e3805761bf1d11815872a5112"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/kernel/processes.py": {
       "bytes": 38377,
       "sha256": "15cba6ec2182c250f1e20900ccc23d6348d58a9ae7dce20a7256c3833930268b"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/kernel/registry.py": {
-      "bytes": 28791,
-      "sha256": "4072369e38f818d8d657e13cd15121b1614cce4e7da727c9d458e4dbd76b9b23"
+      "bytes": 28882,
+      "sha256": "0f199ee8e45ad99e45aa1a08581e640a52edb9df08a780b88256179a5666ec78"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/kernel/run_state.py": {
       "bytes": 1452,
@@ -1006,8 +1010,8 @@
       "sha256": "3c0fb22cfb08c3984707cac1879e7cbb781887659a769c9f75d6d31dbebe0463"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/monitor/classify.py": {
-      "bytes": 16550,
-      "sha256": "3aa4d6c2ebda17cf871ddc66c80ffb234abc3d11e8591d001a5f990264b858ad"
+      "bytes": 16803,
+      "sha256": "db8e80bf13a8311c7978315b9a6b61ef0a6971d93250851be63354fda2ac2f02"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/monitor/counters.py": {
       "bytes": 6383,
@@ -1098,24 +1102,24 @@
       "sha256": "98e9b4c93dd583811c55330b0447cdf203f88b00ec083ac52d5bfcea37f98dfb"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/safety/enforce.py": {
-      "bytes": 20372,
-      "sha256": "6cfe134b2a86ff4103fc53523ff08d459551860d36b2be20ea6bdf191d11b921"
+      "bytes": 21927,
+      "sha256": "d9484ed6599e6c14d55fd69530a576890aa08a0a000a917574d6a0fab1e16d17"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/safety/linker.py": {
-      "bytes": 24769,
-      "sha256": "0284d79c15027674cb82895d94ba46a203d61ae05526e347d9f01c12cda201c6"
+      "bytes": 27938,
+      "sha256": "68fb3202feb5c7d9f5c9cfa3926cdab77e4bcea49b7d387ae37e63c1198ed934"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/safety/map_build.py": {
-      "bytes": 63405,
-      "sha256": "20a3fcd0a16f0ad137204df75946cbdf5ed30fedb7ca96b285a2f22c9598a368"
+      "bytes": 70697,
+      "sha256": "d90300d0f73bc91c545e9c9c3adc6658d5c71ce122d793a3acbbf7060af03df2"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/safety/refresh.py": {
       "bytes": 7388,
       "sha256": "cce0ac83371326988dec041f5e1bc549e6da7e627ec6449524508c281cd68731"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/safety/regions.py": {
-      "bytes": 19332,
-      "sha256": "8f1f9f59e388ae29a1ea9d1f87090150119542132e2ccde5092227868febf4ea"
+      "bytes": 22435,
+      "sha256": "e66b1ead74f02a63ee4770e5f6d49db30299334cec56d1d00d456df3f7b540d6"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/safety/register_policy.py": {
       "bytes": 1506,
@@ -1130,8 +1134,8 @@
       "sha256": "d2eac49f351ce0c5466adf115c6e0880a32e783f9e86db0a3a772e6b70a47d1f"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/server.py": {
-      "bytes": 359101,
-      "sha256": "d1925bd257181165643ffa242591896f2e8022e7fed9e92d3042f5439d46316b"
+      "bytes": 412850,
+      "sha256": "eb9fda59f17e1267a91af6d798fac445e754c506d41e857573bd25e431197585"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/services/__init__.py": {
       "bytes": 61,
@@ -1154,16 +1158,16 @@
       "sha256": "8cd595f6d90e861d7554348c8b81a2df7a53f2b0716d13e0291f2ea7e86fc1f6"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/services/target_control.py": {
-      "bytes": 7127,
-      "sha256": "84b4741ab94bf8e8568305c4672655c5a4a1dda951aaf667bb8f2fbc987565f1"
+      "bytes": 8893,
+      "sha256": "41e7bec52b322b03d23faf229285aac06c0969eda863d09903f74cf96460cf71"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/services/uart_capture.py": {
       "bytes": 14367,
       "sha256": "c54a6a793917cdc38f3e95fb79dac63c332134bcb0d330c10cb94c04b90e63c1"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/services/uart_exchange_schema.py": {
-      "bytes": 6629,
-      "sha256": "72609d81ab433f17fe9e4d25ddfa86690d14ea8222dd9972acf81f8bcadfb11b"
+      "bytes": 7705,
+      "sha256": "725c4dab259b239f6a83fae88ede44f02a989d7b39395e50eea825a793faa17f"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/__init__.py": {
       "bytes": 989,
@@ -1178,16 +1182,20 @@
       "sha256": "d2ac19dc34f9e52bafb67f314b3d90241e69ed2adea6d378f2d4e5751dc85256"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/device_support.py": {
-      "bytes": 55550,
-      "sha256": "2e694b97a059cd7cad6ebe7365ae77de55c012a099d7fa3d80af751146623c08"
+      "bytes": 57463,
+      "sha256": "1da269cf92526dc983f2d7b5731c1d2c8cecf64cecf079c763dfb26cab97cd2c"
+    },
+    "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/factory_identity.py": {
+      "bytes": 11531,
+      "sha256": "c9e2ec068c76a3a418be0dd06a9c7064435519500a0b81e3cfe088c8036194b1"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/packs.py": {
       "bytes": 19210,
       "sha256": "97430bb8eb49582b255a7ee95fa7eaeadca9c0e00a15c56dc2e92e77903f6722"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/preflight.py": {
-      "bytes": 19822,
-      "sha256": "5d508c9c73e7b3d6c636fa57e85e35a298474f9423c5829f95e9d880d6f8c797"
+      "bytes": 21136,
+      "sha256": "abee3009c5a0455280b2f803f1d7e332946fa2fd23b76c2aea83776cab180b15"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/research.py": {
       "bytes": 8189,
@@ -1198,24 +1206,24 @@
       "sha256": "41f20531be1d99f3b530181088286ceebe389db11ab6b807d34fc4bb0156fe39"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/setup.py": {
-      "bytes": 39024,
-      "sha256": "ad705a0cad102cad5cb76a343ec78a801458c85eed67a57fc718522c2b9c12f4"
+      "bytes": 43510,
+      "sha256": "9aa5045e16bb35d541f49cb76ce56d1ca2c9cbf6a7239ba5f3978fa2c8fd11c7"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/targets.py": {
       "bytes": 6568,
       "sha256": "78a0922fe2b5d3bc9b48425c39d444033570a3e50a65e589444cf9b56626fb08"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/setup_flow/validate.py": {
-      "bytes": 26177,
-      "sha256": "39e75aaaee38b705aa20fd5012c2d34e2de5d72df520919337d885eb767c327b"
+      "bytes": 26762,
+      "sha256": "4d80aeaa26abe427f67738110a63986eb9ad44da60b7d57d3d7dc7a521e151c4"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/sidecar.py": {
       "bytes": 20329,
       "sha256": "ae0dd279ca04d30aeae3e735040c6ee2344964180ad8c82db54cee5eb1d61d7d"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/target_errors.py": {
-      "bytes": 1221,
-      "sha256": "eb0c665b08dc3f14e24b699c6584e07fbc17abb94918f4ee9ead481eb1351f7c"
+      "bytes": 2303,
+      "sha256": "efc87102d646abbe54265581cc17cdf0b2c290bb9f0b9bdbdc3c28e82fb29d8d"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/timeouts.py": {
       "bytes": 3840,
@@ -1230,12 +1238,12 @@
       "sha256": "cc0a3ecb7a0276c774d7f4af4dcde1ba93fb0bbb7d67ba20aaaa0b8f85080d3c"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/batch.py": {
-      "bytes": 7226,
-      "sha256": "537a8b1816651ef5e0825828f04b5095e3ac4bf11ee352dd20874efa079be99d"
+      "bytes": 11542,
+      "sha256": "ed6e71400c8f45751611bdcd8174ff176a7acaa285565971f77fc844816c42dd"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/breakpoints.py": {
-      "bytes": 6262,
-      "sha256": "f02aacf0b4bb637ef076116a590c9b87619ba7767bb3f1f8a5a906ab51000e43"
+      "bytes": 6588,
+      "sha256": "27b3c90eae9ef11bd3872a549063bca00711b2332fa69b5a455b7a375da7d0d0"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/code_analysis.py": {
       "bytes": 4850,
@@ -1246,32 +1254,32 @@
       "sha256": "50319c274d0e57c34356ece8b6f524eb5f1b27a24f3b56172b31ce1839abf318"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/execution.py": {
-      "bytes": 2166,
-      "sha256": "0bdf46d576fb9d53bb7c39d00b8258559e2f352ffa45f6be378344218aeffc07"
+      "bytes": 2357,
+      "sha256": "8a666ef33ba5f9815c4353898dbae2f89aadaf27f79d717f5348bd6435c62bff"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/flash.py": {
-      "bytes": 6615,
-      "sha256": "4dd645092438d4117f8b75f2aa3becc94d04008b708991f3cd494a8aa87828af"
+      "bytes": 9124,
+      "sha256": "d82da464a89dc1141190b4bfb23e97ca9cf824bdc4e3676cc9f03c9cfe304a78"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/handshake.py": {
       "bytes": 10620,
       "sha256": "4a96b222f15a0995ae2a30aa0fb143ed4c708912f61f1a9dd8b9af0a1276e154"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/memory.py": {
-      "bytes": 24160,
-      "sha256": "bf48fbc77c3a745d5cf2e873040e155bb90b41be65b54936a1c12b72fef234b3"
+      "bytes": 24405,
+      "sha256": "d51ae18b10bcf2ec71c5fea2ef67b6fb0280fc0df2f1bfefa5a91f96b18d5c08"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/misc.py": {
-      "bytes": 2028,
-      "sha256": "e7a4bb8c017f094fbce95cb3fa0ff620f2eb1f9b2ef00f2500e3e60fa19a12bf"
+      "bytes": 3099,
+      "sha256": "08d6c31077b41b0cc1666361a8324e1099c3330469b6e4d055d0c21a42900956"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/plans.py": {
       "bytes": 5856,
       "sha256": "5545cc538c654629f28bc24f29705977ccdc8031e1b47bcbd0f08baf4c3f22b6"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/raw.py": {
-      "bytes": 18701,
-      "sha256": "23671c0dc3077a46022f766797177bd4cc2a062dd3182045d63d6cef5068979d"
+      "bytes": 26687,
+      "sha256": "33ddf874d7fe8d54c1794e6a648965b5eb786b98ec7298055206d5bc3c68db5d"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/registers.py": {
       "bytes": 10164,
@@ -1282,20 +1290,20 @@
       "sha256": "fd7e11d46c003babeb551458f46a062ff6a7880252a1a996082108b47e39ecd7"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/serial.py": {
-      "bytes": 19250,
-      "sha256": "aafbbd411a5d50fd7f6d5e8c47869b2342f9104d3de9dc03797e1192d336d802"
+      "bytes": 18894,
+      "sha256": "e60091e867da8b9ac4b294d37b0cd32e02fa2b276b3590d38559bfc0192c64e5"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/session.py": {
-      "bytes": 2432,
-      "sha256": "524f061864492ada02d402e6e48c3d1ea74f667bd5758d2158862dff5b5bfab2"
+      "bytes": 3103,
+      "sha256": "add1167cf74f775da35bce06782fb1fc0a1f96ccffed77560d180fc88d549f0d"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/setup.py": {
-      "bytes": 30030,
-      "sha256": "9ae92f24a5bcbffca1d1265ce7ce2fe885a35644e3bb1ae76deecfa8563e654f"
+      "bytes": 40107,
+      "sha256": "ce5543fb7b3c29396c2aab3bb65a4fbed3b907ba31a9a6996f261a71c41cca33"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/unlock.py": {
-      "bytes": 42734,
-      "sha256": "717aa9d419ff7580d2cdc5fbcca38e0a70a839b8b20df28db5fba2a3cc745fcc"
+      "bytes": 46324,
+      "sha256": "4b8b903d1e390464f7c10dcad227611dc494a9e5f6fa14012d5705c4d08dd727"
     },
     "Firmware MCP New/tests/README.md": {
       "bytes": 3912,
@@ -1446,16 +1454,16 @@
       "sha256": "d236a21c9dc01af0e8fca1fbd3bf185bff2e0115aa8023d92c9dd7e553b0a1e0"
     },
     "Firmware MCP New/tests/lite_flash_support.py": {
-      "bytes": 14489,
-      "sha256": "bbf3f46c2ece7d3e2e752b62ea4b0046b7db77f1393071bd5fe6e45c1fb8c18f"
+      "bytes": 14694,
+      "sha256": "6a4cfcd34628f1f8b91b791ba927a164c89683bbbd2f975cbd64e38396f0ca71"
     },
     "Firmware MCP New/tests/monitor_support.py": {
       "bytes": 7340,
       "sha256": "4e4293aa299f53ed1adb785e50b0874ff34f59fc0e5bca0e3338c6ef72c361a2"
     },
     "Firmware MCP New/tests/nrf_fixture_support.py": {
-      "bytes": 10098,
-      "sha256": "86a713dc954c637c8f0f7e5c5cd96dd6d8715342cda7cc7661c0958cf98d3330"
+      "bytes": 10265,
+      "sha256": "73dc736f52e62dc372896a4794b6d1aede5968c45e1bb5fbf7db26ff7b6964d4"
     },
     "Firmware MCP New/tests/operation_fixture_support.py": {
       "bytes": 9629,
@@ -1490,8 +1498,8 @@
       "sha256": "dab95562838657fda02d16d6e49853ec25681cfd928465576691e3f70effba51"
     },
     "Firmware MCP New/tests/test_change_loop.py": {
-      "bytes": 4362,
-      "sha256": "926fb01761094bb945dc126d19947e3c3f73f355b803f20f44697ca7b09bab58"
+      "bytes": 8735,
+      "sha256": "08831f256969bf8f3aae08b28024a2ea9ba21768930e322c22f53c9b58e64d34"
     },
     "Firmware MCP New/tests/test_clangd_adapter_unit.py": {
       "bytes": 1900,
@@ -1558,8 +1566,8 @@
       "sha256": "cea8bec07e6b619aff3fb77527534f86da774011b879f342ac0749f6a82d7daa"
     },
     "Firmware MCP New/tests/test_duplicate_elf_symbols.py": {
-      "bytes": 17471,
-      "sha256": "7b48bbcf1a313084ca3134e562e4851b62ab6be04abc2f75e0de37a40cb3ac8e"
+      "bytes": 18318,
+      "sha256": "880420f052c8ef171e3fa8189d1b646d50428a83c5a43eae50a0ab6b3392e30b"
     },
     "Firmware MCP New/tests/test_final_policy_fingerprint_migration.py": {
       "bytes": 5569,
@@ -1582,8 +1590,8 @@
       "sha256": "4afa387c6c95117bc03d0c167a54575c5f5f27b805fb03bb671a4b8a2c15c627"
     },
     "Firmware MCP New/tests/test_lite_application_flash.py": {
-      "bytes": 8294,
-      "sha256": "e36fea2a1c6f38bc90d72593b0697d5784b77713b8fcbe707a06f3a5e57d23fa"
+      "bytes": 8386,
+      "sha256": "dd39948d2257c313d7c60dc77ee64e56840b6f9a707235770c1dbb7ddaca82af"
     },
     "Firmware MCP New/tests/test_lite_protective_overlaps.py": {
       "bytes": 8095,
@@ -1626,12 +1634,12 @@
       "sha256": "e5c3b769745d883b8077b958308461d1b9ee306ea2696c99c67c8a257ecbb418"
     },
     "Firmware MCP New/tests/test_monitor_wiring.py": {
-      "bytes": 11792,
-      "sha256": "88feac60d54c88958eeb5441c6271c1a4dffa52309eb7ee1b5e90b9679468a29"
+      "bytes": 11934,
+      "sha256": "34e44f2ad102e4a7ea9061bcf5e1e4edbd378bcb83fc455a810792a351744108"
     },
     "Firmware MCP New/tests/test_preflight_probe_guidance.py": {
-      "bytes": 725,
-      "sha256": "cd8cc106f6d2bc64c6a5022de3bebd3064891c2d7f317cc3d6acb9aee6679274"
+      "bytes": 1266,
+      "sha256": "cbb6f851bf896fa59c96e260c72ffe68d90cf9104af2cb2a3a7a4a1a06d80265"
     },
     "Firmware MCP New/tests/test_probe_cli_command.py": {
       "bytes": 781,
@@ -1674,24 +1682,24 @@
       "sha256": "24813b2970f798d33ec226c26ba9110b454e036a533b1fa38a61fa3079e0f811"
     },
     "Firmware MCP New/tests/test_swd_process_isolation.py": {
-      "bytes": 11614,
-      "sha256": "f9ed1615f3a27529f2fa9105abc81f63d115954b07d20a50c712e928bc066a22"
+      "bytes": 12350,
+      "sha256": "2f0962a026b477621aa0f6e1ecdc25767a40b73f419c30407cd13a6de540a5ad"
     },
     "Firmware MCP New/tests/test_swd_pyocd_breakpoints.py": {
-      "bytes": 11071,
-      "sha256": "cbb29ddff53e3080403d80201b4d60b7fa1e49727eec4229142edb8b273f1fe8"
+      "bytes": 13635,
+      "sha256": "83b49aa113387ee3922e5f7ea445996e28df1ad1148427eed14fc1f36ad85df7"
     },
     "Firmware MCP New/tests/test_swd_pyocd_jlink_multisession.py": {
       "bytes": 4363,
       "sha256": "9e2d9375ecddcb04745ae20f79f84b5460d6aa79fd9f62c1653f65db543fb736"
     },
     "Firmware MCP New/tests/test_tiered_acceptance_lite.py": {
-      "bytes": 25613,
-      "sha256": "303a39c2e9f32cc71786e59e5fc67bb68f6928ebc86848373f2d6007abeead5c"
+      "bytes": 34453,
+      "sha256": "78a95f364cdc3e43f1fa5113c797b3c7687a5e605ba8594ff7818d34767b0a86"
     },
     "Firmware MCP New/tests/test_tiered_acceptance_matrix.py": {
-      "bytes": 4932,
-      "sha256": "6229a8dd64b9d9ea384a5f6025be447e7017ddd69e776808b758aa1401dd9d78"
+      "bytes": 9920,
+      "sha256": "2a884be1aafbdfe7ae3f5e7eb01b58c61fa458d8ea5abf357e56076fc081ff13"
     },
     "Firmware MCP New/tests/test_tiered_acceptance_permissions.py": {
       "bytes": 8794,
@@ -1722,12 +1730,12 @@
       "sha256": "908c99c1ad43722dddf97ecd0ba75ac94659c7dccc46c8c6a26f44cc54a94d88"
     },
     "Firmware MCP New/tests/test_vi02a_async_queue_deadline.py": {
-      "bytes": 10403,
-      "sha256": "0186230148f75ecf26325c00f480f15817cc3409c537ee2c3420f30704beaab1"
+      "bytes": 12116,
+      "sha256": "42eb0fc0b42553037eff32ca54d53ed594d0c3610d60338153d5a28ba76b39f4"
     },
     "Firmware MCP New/tests/test_vi03_fresh_recovery_grant.py": {
-      "bytes": 11701,
-      "sha256": "35fc4fbc148ecfdee4269c358bedbac31160d5581249384c96c3c2b356ffbed2"
+      "bytes": 16432,
+      "sha256": "68601b917f09f28d0cf3ee7d2153f30775b2a8b26eefac30c2776f4eb8bd63e7"
     },
     "Firmware MCP New/tests/test_vi06_uart_ownership.py": {
       "bytes": 3449,
@@ -1742,8 +1750,8 @@
       "sha256": "cfce176ff89730e385905c618d00d0b33d26d669f1ed50438b17823844e32736"
     },
     "Firmware MCP New/tests/test_vi09_selector_chain.py": {
-      "bytes": 15243,
-      "sha256": "30444c2dca71132fba71edb1e9daa5a7c5be64cfa30ba20e8201842bee58249c"
+      "bytes": 15755,
+      "sha256": "cdee3beb3265684be0b4ce8af7c9ea213ed37c3886a063fb1e9e99671de42699"
     },
     "Firmware MCP New/tests/tiered_acceptance_fixtures/legacy_full_v2.json": {
       "bytes": 2118,
@@ -1754,8 +1762,8 @@
       "sha256": "465351b023a5d8dc5bae7377c1bd07d16f5367a78eaa2280ca475567fbc54832"
     },
     "Firmware MCP New/tests/tiered_acceptance_support.py": {
-      "bytes": 16400,
-      "sha256": "0a9cefce9cf0b4e93e9d186abe9cbf856f83a1b124c87921b3766e9f7472dba0"
+      "bytes": 18885,
+      "sha256": "f6e07f3712942d32391baafe35056b4d01a505a5ee5093976fd05042d8506a41"
     },
     "Firmware MCP New/tests/uart_fixture_support.py": {
       "bytes": 5209,
@@ -1775,7 +1783,7 @@
     },
     "Firmware MCP New/uv.lock": {
       "bytes": 300210,
-      "sha256": "0d0d0c313c8aa3005d517647e8695675aad8bb76092a6ae43fd254f57868a7ce"
+      "sha256": "ddd765581bc117a092137ae2f362568996c7246ce736226169b77a668f05574f"
     },
     "README.md": {
       "bytes": 16610,
@@ -1915,11 +1923,11 @@
     },
     "launcher/Cargo.lock": {
       "bytes": 38347,
-      "sha256": "9c2a479b4d82ea2e731eaaa4c7a7899e56d594e6ca02c96580cd47a48d528c1e"
+      "sha256": "f28fedcc9fd0578ff95fafe47db47a600bd0ad103d2c2fec460d2a086afd5177"
     },
     "launcher/Cargo.toml": {
       "bytes": 1327,
-      "sha256": "464898962b73f39b453b5f7413de877fe73edf2369cb761b10b9cd0c3a232dd1"
+      "sha256": "5682c5c9361b4b923980241fda2a2dadf7222cc42b9a1bbe1292faa060ebc60c"
     },
     "launcher/src/b05_lifecycle_tests.rs": {
       "bytes": 54267,
@@ -2363,7 +2371,7 @@
     },
     "release/source-lock.json": {
       "bytes": 362,
-      "sha256": "df3afb06e84acdeca58845d4010db0fd0f9193d39376fa7da095c2ca24056721"
+      "sha256": "bea316dc70a30994c3185ea1015296086d0c25668065c6bc27e45d47965b39f7"
     },
     "rust-toolchain.toml": {
       "bytes": 90,
