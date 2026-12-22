@@ -46,13 +46,19 @@ impl InstallLock {
     /// One client start runs its MCP server and its start-up hook at the same
     /// moment, and each holds this lock briefly while it checks the runtime.
     /// Those session commands wait their turn instead of failing the start;
-    /// a lock still held after the wait is reported exactly as before.
+    /// a lock still held after the wait is reported exactly as before. Only a
+    /// lock held by someone else is waited for: any other error is passed on
+    /// at once as what it is.
     pub fn acquire_for_session(paths: &ProductPaths) -> Result<Self> {
         let file = Self::open(paths)?;
         let deadline = Instant::now() + SESSION_LOCK_WAIT;
+        let held_elsewhere = fs2::lock_contended_error().raw_os_error();
         loop {
             match file.try_lock_exclusive() {
                 Ok(()) => return Ok(Self { file }),
+                Err(error) if error.raw_os_error() != held_elsewhere => {
+                    return Err(error).context("the BYO installation lock could not be taken");
+                }
                 Err(error) if Instant::now() >= deadline => {
                     return Err(error).context("another BYO installation mutation is active");
                 }

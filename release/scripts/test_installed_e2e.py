@@ -771,6 +771,15 @@ def main() -> int:
                 stdin='{"tool_input":{"command":"pwd"}}',
                 expected=2,
             )
+            # Where no project can be worked out at all (here the user's home
+            # folder), the guard still blocks: a client stops only on exit 2.
+            invoke(
+                [str(byo), "hook", "guard-dangerous"],
+                env={**env, "HOME": str(outside_folder)},
+                cwd=outside_folder,
+                stdin='{"tool_input":{"command":"pwd"}}',
+                expected=2,
+            )
         finally:
             shutil.rmtree(session_folder.parent)
             outside_folder.rmdir()

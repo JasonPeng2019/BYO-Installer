@@ -778,10 +778,17 @@ fn run() -> Result<i32> {
             McpCommand::Serve(project) => return serve_mcp(&project, &paths),
         },
         Command::Hook(arguments) => {
-            let project = categorize(
-                project::session_project(arguments.project.as_deref(), &paths),
-                ExitCategory::ProjectRoot,
-            )?;
+            let project = match project::session_project(arguments.project.as_deref(), &paths) {
+                Ok(project) => project,
+                // A client stops a command only on exit code 2. The guard therefore
+                // blocks when no project can be worked out, instead of leaving with
+                // the project-root error code and letting the command through.
+                Err(error) if arguments.hook_name == "guard-dangerous" => {
+                    eprintln!("BYO guard cannot verify the project mode: {error:#}; blocking.");
+                    return Ok(2);
+                }
+                Err(error) => return categorize(Err(error), ExitCategory::ProjectRoot),
+            };
             return categorize(
                 workflow::run_hook(&project, &arguments.hook_name, &paths),
                 ExitCategory::WorkflowPolicy,
