@@ -1,14 +1,14 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "green-check-repair-20261222-01",
-  "source_parent": "2368695d80b6a508a43baee3899b60e5a50014f6",
-  "predecessor_input_sha256": "a93939341d29fab6fb068ada9eb13b60b4ec8d395d9b68c58801cfacbd52ea45",
+  "candidate": "green-check-repair-20261222-02",
+  "source_parent": "35f6b39a1d2e92004e1fdcdbd812a835771c1fdf",
+  "predecessor_input_sha256": "988dd7f8d906a1744005fd6893a3fe6348a76102769e60b00036f944e0d40730",
   "firmware_export": {
-    "commit": "fa0a65adf4ed927965476f1d46c761aab9e7d283",
-    "tree": "b54735d2c2a8f14db25a83317d10e95ce42ad5b5"
+    "commit": "72a3c12403dfcbf70b4c430f579eca03be08aa24",
+    "tree": "c6683bfab29aad83ca897de7e90cf5cd61530eb1"
   },
   "installer_source": {
-    "base_commit": "10a2bbcbf4f94d5d63efc98794813e1a428dfa04",
+    "base_commit": "c9ccb022fc74fe9c37b1d0d679bfdbbcc7601ac1",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
   "verification_scope": "Exact source inputs for the 0.1.14 repair after the green check (no-setup flash route, guard hook, lock wait, build note); product, installed, client, model and hardware checks pending",
@@ -826,8 +826,8 @@
       "sha256": "e7e91c70b28fae98efb0d0340fefc85145452decf78fb5437ae7f9ad7cde3070"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/adapters/swd_process.py": {
-      "bytes": 29378,
-      "sha256": "7ba00cac24f8a0829efedf62f97d179f1589531b4a2b182781b8da0118d98314"
+      "bytes": 29431,
+      "sha256": "57fce6df2992713c8e2cb2e68b521088562d43fe5689f0adbd8b5b6495ddff72"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/adapters/swd_pyocd.py": {
       "bytes": 80043,
@@ -1682,8 +1682,8 @@
       "sha256": "24813b2970f798d33ec226c26ba9110b454e036a533b1fa38a61fa3079e0f811"
     },
     "Firmware MCP New/tests/test_swd_process_isolation.py": {
-      "bytes": 12350,
-      "sha256": "2f0962a026b477621aa0f6e1ecdc25767a40b73f419c30407cd13a6de540a5ad"
+      "bytes": 12757,
+      "sha256": "c8ff36ecfd577ab484235f5046b291c3719ddcb74b74c5a100978c9bb5b90adc"
     },
     "Firmware MCP New/tests/test_swd_pyocd_breakpoints.py": {
       "bytes": 13635,
@@ -2371,7 +2371,7 @@
     },
     "release/source-lock.json": {
       "bytes": 362,
-      "sha256": "81c282809bc38c072713e9178f30f24f91941cb9dbe388e6408496303e3c501b"
+      "sha256": "7b4289c2695d919e8205100914eb310ff4ae17a8d3a721c562fad31559a63373"
     },
     "rust-toolchain.toml": {
       "bytes": 90,
