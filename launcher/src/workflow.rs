@@ -18,6 +18,9 @@ const PLAN_CAP: usize = 4_000;
 const TASK_STUB_MARKER: &str = "Auto-created local workspace stub";
 const MAX_WORKFLOW_FILE_BYTES: u64 = 1024 * 1024;
 const MAX_TRANSCRIPT_BYTES: u64 = 256 * 1024;
+const RECORD_REVIEW_USAGE: &str = "usage: byo workflow tool record-review --kind <plan|diff> \
+    --origin <forked|fallback|cross-family> --scope <plan|staged|worktree> \
+    --transcript <file|-> [--plan-path <path>] [--mode <mode>]";
 
 #[derive(Debug, PartialEq, Eq)]
 struct ManualPermissionRequest {
@@ -690,12 +693,26 @@ struct ReviewRecord<'a> {
     recorded_at: String,
 }
 
+/// Name the record-review argument that is wrong and the values it accepts.
+fn check_review_choice(name: &str, value: &str, accepted: &[&str]) -> Result<()> {
+    if !accepted.contains(&value) {
+        bail!(
+            "record-review {name} must be one of {}, not `{value}`; {RECORD_REVIEW_USAGE}",
+            accepted.join(", ")
+        );
+    }
+    Ok(())
+}
+
 fn tool_record_review(project: &Path, arguments: &[String]) -> Result<i32> {
-    let kind = argument_value(arguments, "--kind")?.context("--kind is required")?;
-    let origin = argument_value(arguments, "--origin")?.context("--origin is required")?;
-    let scope = argument_value(arguments, "--scope")?.context("--scope is required")?;
-    let transcript_source =
-        argument_value(arguments, "--transcript")?.context("--transcript is required")?;
+    let required = |name: &str| -> Result<String> {
+        argument_value(arguments, name)?
+            .with_context(|| format!("record-review needs {name}; {RECORD_REVIEW_USAGE}"))
+    };
+    let kind = required("--kind")?;
+    let origin = required("--origin")?;
+    let scope = required("--scope")?;
+    let transcript_source = required("--transcript")?;
     let positional = positional_arguments(
         arguments,
         &[
@@ -708,13 +725,12 @@ fn tool_record_review(project: &Path, arguments: &[String]) -> Result<i32> {
         ],
         &[],
     )?;
-    if !positional.is_empty()
-        || !["plan", "diff"].contains(&kind.as_str())
-        || !["forked", "fallback", "cross-family"].contains(&origin.as_str())
-        || !["plan", "staged", "worktree"].contains(&scope.as_str())
-    {
-        bail!("record-review arguments are invalid");
+    if !positional.is_empty() {
+        bail!("record-review takes no positional arguments; {RECORD_REVIEW_USAGE}");
     }
+    check_review_choice("--kind", &kind, &["plan", "diff"])?;
+    check_review_choice("--origin", &origin, &["forked", "fallback", "cross-family"])?;
+    check_review_choice("--scope", &scope, &["plan", "staged", "worktree"])?;
     let transcript = if transcript_source == "-" {
         let mut bytes = Vec::new();
         std::io::stdin()
@@ -1261,5 +1277,20 @@ mod tests {
             "unexpected".to_string(),
         ])
         .is_err());
+    }
+
+    #[test]
+    fn record_review_names_the_wrong_argument_and_what_it_accepts() {
+        let unused = Path::new("unused-project");
+        let missing = tool_record_review(unused, &[]).unwrap_err();
+        let missing = missing.to_string();
+        assert!(missing.contains("record-review needs --kind; usage: byo workflow tool"));
+        let wrong_origin = "--kind diff --origin subagent --scope worktree --transcript -";
+        let arguments: Vec<String> = wrong_origin.split(' ').map(String::from).collect();
+        let wrong = tool_record_review(unused, &arguments).unwrap_err();
+        let wrong = wrong.to_string();
+        assert!(wrong.contains("--origin must be one of forked, fallback, cross-family"));
+        assert!(wrong.contains("not `subagent`"));
+        assert!(wrong.contains("--transcript <file|->"));
     }
 }

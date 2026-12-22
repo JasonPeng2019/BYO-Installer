@@ -1,6 +1,7 @@
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 use fs2::FileExt;
@@ -15,8 +16,13 @@ pub struct InstallLock {
     file: File,
 }
 
+/// How long a client session's own start-up commands wait for the lock. It
+/// stays below the 30 second hook timeout with room for the work that follows.
+const SESSION_LOCK_WAIT: Duration = Duration::from_secs(20);
+const SESSION_LOCK_POLL: Duration = Duration::from_millis(50);
+
 impl InstallLock {
-    pub fn acquire(paths: &ProductPaths) -> Result<Self> {
+    fn open(paths: &ProductPaths) -> Result<File> {
         ensure_private_directory(&paths.state)?;
         let path = paths.state.join("install.lock");
         let file = OpenOptions::new()
@@ -25,9 +31,34 @@ impl InstallLock {
             .write(true)
             .truncate(false)
             .open(path)?;
+        Ok(file)
+    }
+
+    /// Installation and project mutations refuse at once when another holds
+    /// the lock, so two set-ups never queue behind each other.
+    pub fn acquire(paths: &ProductPaths) -> Result<Self> {
+        let file = Self::open(paths)?;
         file.try_lock_exclusive()
             .context("another BYO installation mutation is active")?;
         Ok(Self { file })
+    }
+
+    /// One client start runs its MCP server and its start-up hook at the same
+    /// moment, and each holds this lock briefly while it checks the runtime.
+    /// Those session commands wait their turn instead of failing the start;
+    /// a lock still held after the wait is reported exactly as before.
+    pub fn acquire_for_session(paths: &ProductPaths) -> Result<Self> {
+        let file = Self::open(paths)?;
+        let deadline = Instant::now() + SESSION_LOCK_WAIT;
+        loop {
+            match file.try_lock_exclusive() {
+                Ok(()) => return Ok(Self { file }),
+                Err(error) if Instant::now() >= deadline => {
+                    return Err(error).context("another BYO installation mutation is active");
+                }
+                Err(_) => std::thread::sleep(SESSION_LOCK_POLL),
+            }
+        }
     }
 }
 
@@ -911,7 +942,33 @@ pub fn uninstall_global(paths: &ProductPaths) -> Result<GlobalUninstallOutcome> 
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::{portable_relative_path, write_if_changed};
+    use super::{portable_relative_path, write_if_changed, InstallLock};
+
+    #[test]
+    fn session_commands_wait_for_the_install_lock_while_mutations_refuse_at_once() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::Arc;
+
+        let root =
+            std::env::temp_dir().join(format!("byo-session-lock-{:032x}", rand::random::<u128>()));
+        let paths = crate::paths::ProductPaths::from_install_dir(&root).unwrap();
+        let holder = InstallLock::acquire(&paths).unwrap();
+        let refused = InstallLock::acquire(&paths).err().unwrap();
+        assert!(format!("{refused:#}").contains("another BYO installation mutation is active"));
+        let released = Arc::new(AtomicBool::new(false));
+        let releasing = Arc::clone(&released);
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            releasing.store(true, Ordering::SeqCst);
+            drop(holder);
+        });
+        let session = InstallLock::acquire_for_session(&paths).unwrap();
+        assert!(released.load(Ordering::SeqCst));
+        release.join().unwrap();
+        assert!(InstallLock::acquire(&paths).is_err());
+        drop(session);
+        std::fs::remove_dir_all(root).unwrap();
+    }
 
     #[cfg(windows)]
     use super::{remove_public_launcher, start_windows_launcher_cleanup};

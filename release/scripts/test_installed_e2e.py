@@ -738,6 +738,62 @@ def main() -> int:
                 stdin=json.dumps({"schema": 1, "command": command}),
                 expected=2,
             )
+        # A client runs its hooks and skill loaders with no --project, from
+        # wherever the session's shell currently is. A subfolder of the project
+        # still belongs to it; a folder outside every project stays refused.
+        session_folder = project / "session subfolder" / "deeper"
+        session_folder.mkdir(parents=True)
+        outside_folder = root / "outside every project"
+        outside_folder.mkdir()
+        try:
+            invoke(
+                [str(byo), "hook", "guard-dangerous"],
+                env=env,
+                cwd=session_folder,
+                stdin='{"tool_input":{"command":"pwd"}}',
+            )
+            invoke(
+                [str(byo), "hook", "guard-dangerous"],
+                env=env,
+                cwd=session_folder,
+                stdin='{"tool_input":{"command":"git reset --hard"}}',
+                expected=2,
+            )
+            invoke(
+                [str(byo), "workflow", "guidance", "verify"],
+                env=env,
+                cwd=session_folder,
+            )
+            invoke(
+                [str(byo), "hook", "guard-dangerous"],
+                env=env,
+                cwd=outside_folder,
+                stdin='{"tool_input":{"command":"pwd"}}',
+                expected=2,
+            )
+        finally:
+            shutil.rmtree(session_folder.parent)
+            outside_folder.rmdir()
+        # npm installs a client on Windows as a command shim, not a program. The
+        # launcher must start whichever form the search path offers and pass its
+        # exit status back, which is how this stand-in shows that it really ran.
+        client_folder = root / "stand-in client"
+        client_folder.mkdir()
+        if os.name == "nt":
+            (client_folder / "codex.cmd").write_bytes(b"@exit /b 7\r\n")
+        else:
+            stand_in = client_folder / "codex"
+            stand_in.write_bytes(b"#!/bin/sh\nexit 7\n")
+            stand_in.chmod(0o755)
+        search_path = os.pathsep.join((str(client_folder), env["PATH"]))
+        try:
+            invoke(
+                [str(byo), "codex", "firmware", "--project", str(project)],
+                env={**env, "PATH": search_path},
+                expected=7,
+            )
+        finally:
+            shutil.rmtree(client_folder)
         invoke(
             [str(byo), "mode", "firmware-full", "--project", str(project)],
             env=env,

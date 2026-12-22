@@ -340,6 +340,25 @@ fn client_arguments(
     rendered
 }
 
+/// npm installs Codex and Claude Code on Windows as `.cmd` shims. A bare
+/// program name reaches only an `.exe`, so when that is not found the shim is
+/// looked up on the search path. Only absolute search folders count, so a file
+/// lying in the current project folder is never started.
+#[cfg(windows)]
+fn windows_command_shim(
+    program: &str,
+    search_path: Option<&std::ffi::OsStr>,
+) -> Option<std::path::PathBuf> {
+    env::split_paths(search_path?)
+        .filter(|folder| folder.is_absolute())
+        .find_map(|folder| {
+            ["cmd", "bat"]
+                .into_iter()
+                .map(|extension| folder.join(format!("{program}.{extension}")))
+                .find(|candidate| candidate.is_file())
+        })
+}
+
 fn launch_agent(
     client: AgentClient,
     arguments: &AgentLaunchArgs,
@@ -363,16 +382,29 @@ fn launch_agent(
     let mode = runtime.pack.mode(&arguments.mode)?;
     let rendered_arguments =
         client_arguments(client, &selected_project, &mode, &arguments.arguments);
-    let mut command = ProcessCommand::new(client.program());
-    command
-        .args(rendered_arguments)
-        .current_dir(&selected_project)
-        .env("AGENT_WORKSPACE_MODE", &mode.name)
-        .env("AGENT_WORKSPACE_AGENT", client.program())
-        .stdin(Stdio::inherit())
-        .stdout(Stdio::inherit())
-        .stderr(Stdio::inherit());
-    let status = command.status().map_err(|error| {
+    let start = |program: &std::ffi::OsStr| {
+        ProcessCommand::new(program)
+            .args(rendered_arguments.iter())
+            .current_dir(selected_project.as_path())
+            .env("AGENT_WORKSPACE_MODE", mode.name.as_str())
+            .env("AGENT_WORKSPACE_AGENT", client.program())
+            .stdin(Stdio::inherit())
+            .stdout(Stdio::inherit())
+            .stderr(Stdio::inherit())
+            .status()
+    };
+    let started = start(std::ffi::OsStr::new(client.program()));
+    #[cfg(windows)]
+    let started = started.or_else(|error| {
+        if error.kind() != std::io::ErrorKind::NotFound {
+            return Err(error);
+        }
+        match windows_command_shim(client.program(), env::var_os("PATH").as_deref()) {
+            Some(shim) => start(shim.as_os_str()),
+            None => Err(error),
+        }
+    });
+    let status = started.map_err(|error| {
         error::fail(
             ExitCategory::ClientLaunch,
             format!(
@@ -450,7 +482,7 @@ fn serve_mcp(argument: &ProjectArg, paths: &ProductPaths) -> Result<i32> {
         project::canonical_project(argument.project.as_deref(), paths),
         ExitCategory::ProjectRoot,
     )?;
-    let mutation_lock = install::InstallLock::acquire(paths)?;
+    let mutation_lock = install::InstallLock::acquire_for_session(paths)?;
     categorize(
         project::refresh_project_locked(&project, paths, &mutation_lock),
         ExitCategory::Doctor,
@@ -506,10 +538,10 @@ fn run_helper(command: InternalCommand, paths: &ProductPaths) -> Result<i32> {
         return Ok(0);
     }
     let selected_project = categorize(
-        project::canonical_project(None, paths),
+        project::session_project(None, paths),
         ExitCategory::ProjectRoot,
     )?;
-    let mutation_lock = install::InstallLock::acquire(paths)?;
+    let mutation_lock = install::InstallLock::acquire_for_session(paths)?;
     categorize(
         project::refresh_project_locked(&selected_project, paths, &mutation_lock),
         ExitCategory::Doctor,
@@ -747,7 +779,7 @@ fn run() -> Result<i32> {
         },
         Command::Hook(arguments) => {
             let project = categorize(
-                project::canonical_project(arguments.project.as_deref(), &paths),
+                project::session_project(arguments.project.as_deref(), &paths),
                 ExitCategory::ProjectRoot,
             )?;
             return categorize(
@@ -758,7 +790,7 @@ fn run() -> Result<i32> {
         Command::Workflow(arguments) => match arguments.command {
             WorkflowCommand::Guidance(arguments) => {
                 let project = categorize(
-                    project::canonical_project(arguments.project.as_deref(), &paths),
+                    project::session_project(arguments.project.as_deref(), &paths),
                     ExitCategory::ProjectRoot,
                 )?;
                 categorize(
@@ -768,7 +800,7 @@ fn run() -> Result<i32> {
             }
             WorkflowCommand::Agent(arguments) => {
                 let project = categorize(
-                    project::canonical_project(arguments.project.as_deref(), &paths),
+                    project::session_project(arguments.project.as_deref(), &paths),
                     ExitCategory::ProjectRoot,
                 )?;
                 categorize(
@@ -782,7 +814,7 @@ fn run() -> Result<i32> {
                     ExitCategory::ProjectRoot,
                 )?;
                 let project = categorize(
-                    project::canonical_project(selected_project, &paths),
+                    project::session_project(selected_project, &paths),
                     ExitCategory::ProjectRoot,
                 )?;
                 return categorize(
@@ -1171,6 +1203,26 @@ mod tests {
                 "--sandbox=read-only"
             ]
         );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn npm_command_shim_is_found_on_the_search_path() {
+        let root =
+            std::env::temp_dir().join(format!("byo-client-shim-{:032x}", rand::random::<u128>()));
+        let empty = root.join("empty");
+        let npm = root.join("npm");
+        std::fs::create_dir_all(&empty).unwrap();
+        std::fs::create_dir_all(&npm).unwrap();
+        std::fs::write(npm.join("codex.cmd"), b"@echo off\r\n").unwrap();
+        let search = std::env::join_paths([&empty, &npm]).unwrap();
+        assert_eq!(
+            super::windows_command_shim("codex", Some(search.as_os_str())),
+            Some(npm.join("codex.cmd"))
+        );
+        assert_eq!(super::windows_command_shim("claude", Some(search.as_os_str())), None);
+        assert_eq!(super::windows_command_shim("codex", None), None);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

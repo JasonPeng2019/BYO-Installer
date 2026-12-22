@@ -356,6 +356,32 @@ pub fn canonical_project(raw: Option<&Path>, paths: &ProductPaths) -> Result<Pat
     Ok(project)
 }
 
+/// Resolve the project for a command that a client session runs without
+/// `--project`: its hooks, its workflow guidance, agents and tools, and the
+/// build helpers. Those run wherever the session's shell currently is, which
+/// may be any subfolder of the initialized project, so the nearest enclosing
+/// folder holding a project capsule is the project. Outside every capsule the
+/// current directory is used unchanged and the caller's ordinary refusal for a
+/// folder that is not a project still applies.
+pub fn session_project(raw: Option<&Path>, paths: &ProductPaths) -> Result<PathBuf> {
+    if raw.is_some() {
+        return canonical_project(raw, paths);
+    }
+    let current = env::current_dir()?;
+    let start = current
+        .canonicalize()
+        .with_context(|| format!("project does not exist: {}", current.display()))?;
+    let selected = enclosing_capsule_root(&start).unwrap_or(start);
+    canonical_project(Some(selected.as_path()), paths)
+}
+
+fn enclosing_capsule_root(start: &Path) -> Option<PathBuf> {
+    start
+        .ancestors()
+        .find(|folder| folder.join(".agent-workspace/manifest.json").is_file())
+        .map(Path::to_path_buf)
+}
+
 pub fn active_runtime(paths: &ProductPaths) -> Result<Runtime> {
     let (_, root) = categorize(
         crate::manifest::load_current(paths),
@@ -1203,7 +1229,7 @@ pub(crate) fn lease_project(
     project: &Path,
     paths: &ProductPaths,
 ) -> Result<(Runtime, crate::lease::RuntimeLeaseGuard)> {
-    let lock = crate::install::InstallLock::acquire(paths)?;
+    let lock = crate::install::InstallLock::acquire_for_session(paths)?;
     refresh_project_locked(project, paths, &lock)?;
     let runtime = active_runtime(paths)?;
     let lease = crate::lease::RuntimeLeaseGuard::acquire_locked(
@@ -2702,6 +2728,23 @@ mod tests {
             assert_eq!(std::fs::read(&target).unwrap(), b"original\xff");
         }
         assert!(read_project_text(&root).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn session_commands_find_their_project_from_any_subfolder() {
+        let root =
+            std::env::temp_dir().join(format!("byo-session-root-{:032x}", rand::random::<u128>()));
+        let project = root.join("project");
+        let nested = project.join("build").join("output");
+        let outside = root.join("elsewhere").join("deeper");
+        std::fs::create_dir_all(&nested).unwrap();
+        std::fs::create_dir_all(&outside).unwrap();
+        std::fs::create_dir_all(project.join(".agent-workspace")).unwrap();
+        std::fs::write(project.join(".agent-workspace/manifest.json"), b"{}").unwrap();
+        assert_eq!(super::enclosing_capsule_root(&nested).as_deref(), Some(project.as_path()));
+        assert_eq!(super::enclosing_capsule_root(&project).as_deref(), Some(project.as_path()));
+        assert_eq!(super::enclosing_capsule_root(&outside), None);
         std::fs::remove_dir_all(root).unwrap();
     }
 
