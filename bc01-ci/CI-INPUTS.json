@@ -1,14 +1,14 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "module3-findings-repair-20261222-01",
-  "source_parent": "871b427854915595c881e017fb6febbb4afa26cc",
-  "predecessor_input_sha256": "5cc85a47904731efdf48291e8edc1e2e33d2b6b3b517118d36492730cc8336d4",
+  "candidate": "module3-findings-repair-20261222-02",
+  "source_parent": "3c2946693c96cbebc422b343f809d43bc6c8d24a",
+  "predecessor_input_sha256": "ba62ab0927fbaa0485794dfe6171675010156d0a09441308d1532004815779c2",
   "firmware_export": {
     "commit": "e58a65940dc6d9b4814ae7339ebb6003ea4e1f79",
     "tree": "f8ecfcf1de0f11d13c93237dcfae5bb1527e3422"
   },
   "installer_source": {
-    "base_commit": "cb00d55b467180b53ee171587f3924497a32aee3",
+    "base_commit": "84ed8c192b342f4d4114280c2cd8d0d3dda0d4cf",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
   "verification_scope": "Exact source inputs for the 0.1.14 repair of the first blind trial's findings; product, installed, client, model and hardware checks pending",
@@ -1994,8 +1994,8 @@
       "sha256": "647b7b7375578e3a7387acb342609fb607cf45e1d8eb6c17e892fd32458c1716"
     },
     "launcher/src/main.rs": {
-      "bytes": 45966,
-      "sha256": "2d31dbaf4ae5b892a777bdb0a92eedae66b15e343f55540debaca18a285e1c00"
+      "bytes": 46000,
+      "sha256": "b302e7762d8b8a0c13148ec3033c17469a9796ac353d1a886891676d5b6813bc"
     },
     "launcher/src/manifest.rs": {
       "bytes": 20246,
@@ -2022,8 +2022,8 @@
       "sha256": "062f8d654c6cb2bfa4c1b88074a603b810dbfcd5e43c11cc7bc9e58a117b7692"
     },
     "launcher/src/project.rs": {
-      "bytes": 131563,
-      "sha256": "50a5c6ac42931a821f5bff24d26c35b1880a197285bb6257c842fb65dd5b53c0"
+      "bytes": 131631,
+      "sha256": "c21052d9493da231717b27c9da5f03f5dab7fc82d34cf6687741d9678e99cd5a"
     },
     "launcher/src/update.rs": {
       "bytes": 37255,

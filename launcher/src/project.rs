@@ -2742,8 +2742,14 @@ mod tests {
         std::fs::create_dir_all(&outside).unwrap();
         std::fs::create_dir_all(project.join(".agent-workspace")).unwrap();
         std::fs::write(project.join(".agent-workspace/manifest.json"), b"{}").unwrap();
-        assert_eq!(super::enclosing_capsule_root(&nested).as_deref(), Some(project.as_path()));
-        assert_eq!(super::enclosing_capsule_root(&project).as_deref(), Some(project.as_path()));
+        assert_eq!(
+            super::enclosing_capsule_root(&nested).as_deref(),
+            Some(project.as_path())
+        );
+        assert_eq!(
+            super::enclosing_capsule_root(&project).as_deref(),
+            Some(project.as_path())
+        );
         assert_eq!(super::enclosing_capsule_root(&outside), None);
         std::fs::remove_dir_all(root).unwrap();
     }

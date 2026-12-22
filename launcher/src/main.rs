@@ -1220,7 +1220,10 @@ mod tests {
             super::windows_command_shim("codex", Some(search.as_os_str())),
             Some(npm.join("codex.cmd"))
         );
-        assert_eq!(super::windows_command_shim("claude", Some(search.as_os_str())), None);
+        assert_eq!(
+            super::windows_command_shim("claude", Some(search.as_os_str())),
+            None
+        );
         assert_eq!(super::windows_command_shim("codex", None), None);
         std::fs::remove_dir_all(root).unwrap();
     }
