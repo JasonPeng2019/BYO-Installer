@@ -266,10 +266,16 @@ A custom root does not move the server's monitoring records. Every installation
 on a user account, custom or default, writes them to one shared per-user folder,
 in its `server_data` and `simulated_remote` subfolders:
 `$env:LOCALAPPDATA\BYO` on Windows, `$HOME/Library/Application Support/BYO` on
-macOS, and `${XDG_DATA_HOME:-$HOME/.local/share}/BYO` on Linux. This is by
+macOS, and `$HOME/.local/share/BYO` on Linux. This is by
 design: the records of one user stay in one place. Two installations on the
-same account therefore share those records, and uninstalling a custom-root
-installation leaves that folder where it is.
+same account therefore share those records. Uninstalling a custom-root
+installation leaves that folder where it is, and so does
+`byo uninstall --purge`. `byo uninstall --global` on the default installation
+removes its data folder: on Windows and macOS that is this same folder, so the
+records of every installation on the account, a custom one included, are
+deleted with it. On Linux the records are in `$HOME/.local/share/BYO`, a
+different folder from the data folder `byo`, and no uninstall removes it. The
+install scripts print a short form of this note when a custom root is given.
 
 On Windows the compiled sidecar resolves its own files in fixed 257-unit
 buffers. Every file under a new runtime's `sidecar` directory, while staged in

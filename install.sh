@@ -248,5 +248,19 @@ fi
 status=$?
 if [ "$status" -eq 0 ]; then
   echo "BYO installed. Follow the PATH result above before opening a new shell and running 'byo'."
+  if [ -n "$install_dir" ]; then
+    echo "Note: a custom install folder does not move BYO's monitoring records."
+    echo "Every BYO installation on this user account, custom or default, writes them to one shared folder:"
+    if [ "$product_platform" = "macos" ]; then
+      echo "  $HOME/Library/Application Support/BYO (its server_data and simulated_remote subfolders)."
+      echo "Uninstalling this installation leaves that folder in place."
+      echo "'byo uninstall --global' on the default installation deletes that folder,"
+      echo "and with it the records of every installation on this account, including this one."
+    else
+      echo "  $HOME/.local/share/BYO (its server_data and simulated_remote subfolders)."
+      echo "Uninstalling this installation leaves that folder in place."
+      echo "No uninstall removes that folder, not even 'byo uninstall --global'."
+    fi
+  fi
 fi
 exit "$status"

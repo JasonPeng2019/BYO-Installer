@@ -1110,7 +1110,22 @@ def main() -> int:
                 "--install-dir",
                 str(custom_root),
             ]
-        invoke(custom_install_command, env=custom_env, cwd=ROOT)
+        custom_install = invoke(custom_install_command, env=custom_env, cwd=ROOT)
+        # The packaged install script tells a custom-folder user that the
+        # monitoring records stay in the shared per-user folder, and what
+        # removes them on this platform.
+        custom_install_text = custom_install.stdout + custom_install.stderr
+        for sentence in (
+            "a custom install folder does not move BYO's monitoring records",
+            "No uninstall removes that folder"
+            if sys.platform.startswith("linux")
+            else "'byo uninstall --global' on the default installation deletes that folder",
+        ):
+            if sentence not in custom_install_text:
+                raise AcceptanceFailure(
+                    f"custom install did not print the shared-records note ({sentence!r}):\n"
+                    f"{custom_install_text}"
+                )
         custom_byo = custom_root / "bin" / ("byo.exe" if os.name == "nt" else "byo")
         custom_paths = json.loads(
             invoke([str(custom_byo), "paths"], env=custom_env).stdout

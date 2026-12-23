@@ -163,13 +163,28 @@ impl ProductPaths {
         if !locator_path.is_file() {
             return Ok(None);
         }
-        let bytes = std::fs::read(&locator_path)?;
-        let locator: InstallLocator = serde_json::from_slice(&bytes)
-            .context("invalid BYO installation locator in the installation root")?;
+        let bytes = std::fs::read(&locator_path)
+            .with_context(|| format!("failed to read {}", locator_path.display()))?;
+        let locator: InstallLocator = serde_json::from_slice(&bytes).with_context(|| {
+            format!(
+                "invalid BYO installation locator {}",
+                locator_path.display()
+            )
+        })?;
         if locator.schema != 1 || locator.product != "byo" {
             bail!("unsupported BYO installation locator");
         }
         locator.paths.validate_absolute()?;
+        // A record that names another `bin` folder than the one it sits in is
+        // stale: the installation was moved or copied. Stop instead of working
+        // on whichever installation the per-user default happens to be.
+        if locator.paths.bin.canonicalize().ok() != root.join("bin").canonicalize().ok() {
+            bail!(
+                "BYO installation locator {} names another bin folder, {}; this installation was moved or copied, so install it again into this folder",
+                locator_path.display(),
+                locator.paths.bin.display()
+            );
+        }
         let described = locator.paths.versions().canonicalize().ok();
         if described.as_deref() != Some(versions) {
             return Ok(None);
@@ -320,7 +335,13 @@ mod tests {
         let found = ProductPaths::from_runtime_launcher(&staged).unwrap();
         assert!(found.is_none());
         let found = ProductPaths::from_runtime_launcher(&launcher).unwrap();
-        assert_eq!(found, Some(paths));
+        assert_eq!(found, Some(paths.clone()));
+        // A record that names another bin folder is stale: an error, not a fallback.
+        let moved = ProductPaths::from_install_dir(&root.join("moved")).unwrap();
+        std::fs::create_dir_all(&moved.bin).unwrap();
+        moved.write_install_locator().unwrap();
+        std::fs::copy(moved.install_locator(), paths.install_locator()).unwrap();
+        assert!(ProductPaths::from_runtime_launcher(&launcher).is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
 }

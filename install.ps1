@@ -262,6 +262,15 @@ try {
         $env:Path = "$byoBin;$env:Path"
     }
     Write-Host "BYO installed and added to PATH. Run 'byo' now; restart other terminal apps that were already open."
+    if ($InstallDir) {
+        $sharedRecords = Join-Path $env:LOCALAPPDATA "BYO"
+        Write-Host "Note: a custom install folder does not move BYO's monitoring records."
+        Write-Host "Every BYO installation on this user account, custom or default, writes them to one shared folder:"
+        Write-Host "  $sharedRecords (its server_data and simulated_remote subfolders)."
+        Write-Host "Uninstalling this installation leaves that folder in place."
+        Write-Host "'byo uninstall --global' on the default installation deletes that folder,"
+        Write-Host "and with it the records of every installation on this account, including this one."
+    }
 }
 finally {
     if ($temporary -and (Test-Path -LiteralPath $temporary)) {
