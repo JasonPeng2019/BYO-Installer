@@ -342,11 +342,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+      # No attempt number in this name: the retained Windows job downloads it by
+      # name and may run in a later attempt than the build that made it. A
+      # re-run of this job uploads the same name again; both copies are kept.
       - name: Retain native analysis build evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: byo-analysis-evidence-${{ matrix.target }}-${{ github.sha }}-${{ github.run_attempt }}
+          name: byo-analysis-evidence-${{ matrix.target }}-${{ github.sha }}
           path: |
             release/build/analysis-evidence/
             release/build/final-acceptance/
@@ -660,11 +663,12 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+      # Named like the build job's evidence: no attempt number.
       - name: Retain native analysis build evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: byo-analysis-evidence-linux-x86_64-${{ github.sha }}-${{ github.run_attempt }}
+          name: byo-analysis-evidence-linux-x86_64-${{ github.sha }}
           path: |
             release/build/analysis-evidence/
             release/build/final-acceptance/
@@ -744,11 +748,13 @@ jobs:
         with:
           name: byo-windows-x86_64
           path: release/build/retained-base-payload
+      # Like the package above, this is the newest copy in this run for this
+      # commit, whichever attempt the Windows build ran in.
       - name: Download independent personal build receipts from this run
         if: ${{ !cancelled() }}
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          name: byo-analysis-evidence-windows-x86_64-${{ github.sha }}-${{ github.run_attempt }}
+          name: byo-analysis-evidence-windows-x86_64-${{ github.sha }}
           path: release/build/retained-base-analysis
       - name: Acquire pinned analyzer inputs for genuine professional build
         id: analysis

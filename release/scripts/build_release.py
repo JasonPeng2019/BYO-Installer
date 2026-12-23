@@ -1370,6 +1370,11 @@ def main() -> int:
                 "-m",
                 "nuitka",
                 "--mode=standalone",
+                # The user's own build command passes through the sidecar's
+                # arguments, and "gcc -c" or "python -m west" is ordinary there.
+                # Nuitka's development check refuses any "-c" or "-m" argument;
+                # the sidecar's own parser still rejects being started with one.
+                "--no-deployment-flag=self-execution",
                 *(
                     []
                     if platform.system() == "Windows"

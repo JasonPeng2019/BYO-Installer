@@ -1,17 +1,17 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "m3-round-2-fixes-20261222-01",
-  "source_parent": "cada6f86316a718355f28a0053fb3a8691bacf70",
-  "predecessor_input_sha256": "ec8088e81f0dbe6797675dca25212e6cd649ffc47b43462fea0a732e3318e596",
+  "candidate": "m3-round-2-fixes-20261222-02",
+  "source_parent": "9c25a6200d273c5dd92b63c0a344ae80a061772a",
+  "predecessor_input_sha256": "c3c807d944762782da5e9b7ea9a7a95d6a41e19aaf458825c379f16eaed510d1",
   "firmware_export": {
     "commit": "ae5f980aa47e7ae5cab46d546d684497bf4016d2",
     "tree": "50b29ed8ece8ee679d265ec7be0f8345d4ce78d7"
   },
   "installer_source": {
-    "base_commit": "87010990115444a5c5198ba49c3edae4d7d94e25",
+    "base_commit": "93841f2c14628b686178ae1cb8b1cb9372b7037a",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
-  "verification_scope": "Exact source inputs for the 0.1.14 fixes after Module 3's second round (runtime launcher copy on a custom install folder, build helper folders, collector wording, Codex test helper approval, monitoring-records note); product, installed, client, model and hardware checks pending",
+  "verification_scope": "Exact source inputs for the 0.1.14 fixes after Module 3's second round (runtime launcher copy on a custom install folder, build helper folders, build commands with -c or -m in the installed build helper, collector wording, Codex test helper approval, monitoring-records note) and the attempt-free name of the build evidence artifact; product, installed, client, model and hardware checks pending",
   "files": {
     ".gitattributes": {
       "bytes": 98,
@@ -30,8 +30,8 @@
       "sha256": "a4d5a10881226ec06856ed1d2884e4c9a466b486ad3d4a23864b199901f702a6"
     },
     ".github/workflows/build-matrix.yml": {
-      "bytes": 60532,
-      "sha256": "bea2a44be396eadab1884017c5aaafba054ccea8402bee194dafd9a9df2652d1"
+      "bytes": 60889,
+      "sha256": "2b98160ce10bebb48bb12baaf8b2ef2746714ba23746b0dd5fad60bcd0747b50"
     },
     ".github/workflows/channel-expiry.yml": {
       "bytes": 1416,
@@ -2266,8 +2266,8 @@
       "sha256": "6e9552b7b98ad9ae9383b50caea81e5b4e02db11213ac5c2fef32c98d94a754c"
     },
     "release/scripts/build_release.py": {
-      "bytes": 65401,
-      "sha256": "10deb28debc42c1bd4c47d5803dc2787e04620bb91eb8a0586db110b2d3bb501"
+      "bytes": 65779,
+      "sha256": "837fe8a3a14323efc00f58f54197e30cd3f334ff2e6b489ff953446fc4bdd142"
     },
     "release/scripts/compile_workspace.py": {
       "bytes": 21776,
