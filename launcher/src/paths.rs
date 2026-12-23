@@ -117,7 +117,7 @@ impl ProductPaths {
         };
         let locator_path = parent.join(INSTALL_LOCATOR_NAME);
         if !locator_path.is_file() {
-            return Ok(None);
+            return Self::from_runtime_launcher(&executable);
         }
         let locator: InstallLocator = serde_json::from_slice(
             &std::fs::read(&locator_path)
@@ -140,6 +140,39 @@ impl ProductPaths {
             .context("installation locator points to a missing BYO launcher")?;
         if executable.canonicalize()? != expected {
             bail!("installation locator does not describe the running BYO launcher");
+        }
+        Ok(Some(locator.paths))
+    }
+
+    // Each runtime keeps its own copy of the launcher, at
+    // `<root>/data/versions/<version>/byo`, with no locator beside it. An
+    // installation root keeps the locator in `<root>/bin`. Use that locator when
+    // it names the `versions` folder this copy runs from, so the copy works on
+    // the installation it belongs to and not on the per-user default.
+    fn from_runtime_launcher(executable: &Path) -> Result<Option<Self>> {
+        let Ok(executable) = executable.canonicalize() else {
+            return Ok(None);
+        };
+        let Some(versions) = executable.parent().and_then(Path::parent) else {
+            return Ok(None);
+        };
+        let Some(root) = versions.parent().and_then(Path::parent) else {
+            return Ok(None);
+        };
+        let locator_path = root.join("bin").join(INSTALL_LOCATOR_NAME);
+        if !locator_path.is_file() {
+            return Ok(None);
+        }
+        let bytes = std::fs::read(&locator_path)?;
+        let locator: InstallLocator = serde_json::from_slice(&bytes)
+            .context("invalid BYO installation locator in the installation root")?;
+        if locator.schema != 1 || locator.product != "byo" {
+            bail!("unsupported BYO installation locator");
+        }
+        locator.paths.validate_absolute()?;
+        let described = locator.paths.versions().canonicalize().ok();
+        if described.as_deref() != Some(versions) {
+            return Ok(None);
         }
         Ok(Some(locator.paths))
     }
@@ -265,6 +298,29 @@ mod tests {
         std::fs::create_dir_all(&paths.bin).unwrap();
         paths.write_install_locator().unwrap();
         paths.verify_install_locator().unwrap();
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn runtime_launcher_copy_uses_the_locator_of_its_installation_root() {
+        let root =
+            std::env::temp_dir().join(format!("byo-runtime-{:032x}", rand::random::<u128>()));
+        let paths = ProductPaths::from_install_dir(&root).unwrap();
+        let launcher = paths.versions().join("0.1.14").join("byo");
+        let staged = paths.staging().join("0.1.14").join("byo");
+        for file in [&launcher, &staged] {
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, b"").unwrap();
+        }
+        std::fs::create_dir_all(&paths.bin).unwrap();
+
+        let found = ProductPaths::from_runtime_launcher(&launcher).unwrap();
+        assert!(found.is_none());
+        paths.write_install_locator().unwrap();
+        let found = ProductPaths::from_runtime_launcher(&staged).unwrap();
+        assert!(found.is_none());
+        let found = ProductPaths::from_runtime_launcher(&launcher).unwrap();
+        assert_eq!(found, Some(paths));
         std::fs::remove_dir_all(root).unwrap();
     }
 }

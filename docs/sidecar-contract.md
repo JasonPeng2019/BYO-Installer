@@ -87,7 +87,11 @@ private implementation detail, not a human-facing command.
    those is a breaking change to `sidecar_protocol`. Before importing the
    current server implementation, the sidecar changes cwd to the validated
    runtime directory so its development `.env` loader cannot see an operator
-   project directory.
+   project directory. The helper commands (`native-build`, `collect-artifacts`,
+   `pack-repair`) never import the server, so they run in the caller's working
+   directory: a relative path argument means the folder the command was run
+   from. `native-build` and `collect-artifacts` refuse an output folder inside
+   the runtime.
 2. **Runtime-dir resource resolution.** The runtime contract and bundled data
    are read from `runtime_root` (e.g. `runtime_root/release-manifest.json` via
    `_load_runtime_contract`), never relative to cwd.

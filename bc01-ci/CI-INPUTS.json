@@ -1,17 +1,17 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "green-check-repair-20261222-02",
-  "source_parent": "35f6b39a1d2e92004e1fdcdbd812a835771c1fdf",
-  "predecessor_input_sha256": "988dd7f8d906a1744005fd6893a3fe6348a76102769e60b00036f944e0d40730",
+  "candidate": "m3-round-2-fixes-20261222-01",
+  "source_parent": "cada6f86316a718355f28a0053fb3a8691bacf70",
+  "predecessor_input_sha256": "ec8088e81f0dbe6797675dca25212e6cd649ffc47b43462fea0a732e3318e596",
   "firmware_export": {
-    "commit": "72a3c12403dfcbf70b4c430f579eca03be08aa24",
-    "tree": "c6683bfab29aad83ca897de7e90cf5cd61530eb1"
+    "commit": "ae5f980aa47e7ae5cab46d546d684497bf4016d2",
+    "tree": "50b29ed8ece8ee679d265ec7be0f8345d4ce78d7"
   },
   "installer_source": {
-    "base_commit": "c9ccb022fc74fe9c37b1d0d679bfdbbcc7601ac1",
+    "base_commit": "87010990115444a5c5198ba49c3edae4d7d94e25",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
-  "verification_scope": "Exact source inputs for the 0.1.14 repair after the green check (no-setup flash route, guard hook, lock wait, build note); product, installed, client, model and hardware checks pending",
+  "verification_scope": "Exact source inputs for the 0.1.14 fixes after Module 3's second round (runtime launcher copy on a custom install folder, build helper folders, collector wording, Codex test helper approval, monitoring-records note); product, installed, client, model and hardware checks pending",
   "files": {
     ".gitattributes": {
       "bytes": 98,
@@ -178,8 +178,8 @@
       "sha256": "17cf7fb6850342837abdf19d6c8442ba55b64334dd151156f8569ff44ad30935"
     },
     "Firmware MCP New/docs/server-reference.md": {
-      "bytes": 70685,
-      "sha256": "27eededa7fcef605f575121444d72ff7ed8e7aee30cda0dd16ee36a61504cc0a"
+      "bytes": 70777,
+      "sha256": "70dba9687ae2f717a3843a2501003a8a1af78e6f1f9650e11743c44f48316903"
     },
     "Firmware MCP New/fallback-support-evidence/README.md": {
       "bytes": 1522,
@@ -1062,8 +1062,8 @@
       "sha256": "b89b55572d1b079597eec9a5ff95dbded6f10c7d5cca6cb27caf5d7957cca17b"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/native_build.py": {
-      "bytes": 31619,
-      "sha256": "08406c3f79a4e364d5b261362a3a2d629c7834e9deab49a679493eb2a6ab0d4a"
+      "bytes": 32005,
+      "sha256": "d0ab47a9e6bb5f0fba55ef97a4a565bfbd850daa50473891c3cb1b14bb83e2e7"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/pack_index_repair.py": {
       "bytes": 10791,
@@ -1218,8 +1218,8 @@
       "sha256": "4d80aeaa26abe427f67738110a63986eb9ad44da60b7d57d3d7dc7a521e151c4"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/sidecar.py": {
-      "bytes": 20329,
-      "sha256": "ae0dd279ca04d30aeae3e735040c6ee2344964180ad8c82db54cee5eb1d61d7d"
+      "bytes": 20625,
+      "sha256": "71ba722e95495ca0e54555dac905b43fe577ae90aaddb17638056bae4c04ab90"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/target_errors.py": {
       "bytes": 2303,
@@ -1234,8 +1234,8 @@
       "sha256": "8e5e7424d52875147011e2bde5d0678d6fc5aab8a1b8508fcde9db525897b9cc"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/artifacts.py": {
-      "bytes": 4657,
-      "sha256": "cc0a3ecb7a0276c774d7f4af4dcde1ba93fb0bbb7d67ba20aaaa0b8f85080d3c"
+      "bytes": 4876,
+      "sha256": "bbebb46859774618cb9a1f433e2537c700a35cd5c0ccf7e47cf4d893d62bd564"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/tools/batch.py": {
       "bytes": 11542,
@@ -1394,8 +1394,8 @@
       "sha256": "e23dff730d8d357842e4e620078b439a9624adbfda08602edf23b3973ba87c18"
     },
     "Firmware MCP New/tests/codex_harness.py": {
-      "bytes": 17002,
-      "sha256": "dbec150395f0e11b99cb0db1edab4761e70972d0ca00349fe455ae561eb5f426"
+      "bytes": 17354,
+      "sha256": "1e254c76a6854d3900e4fe5143bc00c830abca6786b021ce999749fdeefb15f6"
     },
     "Firmware MCP New/tests/conftest.py": {
       "bytes": 3769,
@@ -1678,8 +1678,8 @@
       "sha256": "1d9ff7e0f06df256ee73cc70c8ce754a427ac5498d63166d51b54e9c54ecc443"
     },
     "Firmware MCP New/tests/test_sidecar_runtime.py": {
-      "bytes": 6074,
-      "sha256": "24813b2970f798d33ec226c26ba9110b454e036a533b1fa38a61fa3079e0f811"
+      "bytes": 8648,
+      "sha256": "05825a63f3ac426a4bbdf477f4141b882811c77ffea9a1c59e69518ec2123d80"
     },
     "Firmware MCP New/tests/test_swd_process_isolation.py": {
       "bytes": 12757,
@@ -1786,8 +1786,8 @@
       "sha256": "ddd765581bc117a092137ae2f362568996c7246ce736226169b77a668f05574f"
     },
     "README.md": {
-      "bytes": 16610,
-      "sha256": "f21d1fdfc441a8e2c33a3e8254f9680ff9b5bf7d6cdaab11b2ea55fe2914d543"
+      "bytes": 17187,
+      "sha256": "21784f2a5e7de1f1ea511590bf9a120176faf727c6565d493098040dfbae1e02"
     },
     "bc01-ci/.gitattributes": {
       "bytes": 8,
@@ -1886,8 +1886,8 @@
       "sha256": "69856164fd77602061392c385510996fcaa5a0737b43e59990ddba56e53eb4f1"
     },
     "docs/sidecar-contract.md": {
-      "bytes": 7909,
-      "sha256": "43d167b1948b7778ed4e1531d6369e14513e2e515aa4835254f7e48f63712b24"
+      "bytes": 8221,
+      "sha256": "bd2dcb288b1a58982eb5c47ceebca236f0b6ea0913aea89d08532e381eabc2ea"
     },
     "hil/README.md": {
       "bytes": 2543,
@@ -2018,8 +2018,8 @@
       "sha256": "9bcc9e0086c85e3119704c173b0b96895b0bd3fe7dd8d600edf2e923ff84e099"
     },
     "launcher/src/paths.rs": {
-      "bytes": 9068,
-      "sha256": "062f8d654c6cb2bfa4c1b88074a603b810dbfcd5e43c11cc7bc9e58a117b7692"
+      "bytes": 11725,
+      "sha256": "094dc953149a4aa060fc6d74386fac85c0a48925d9da388382a7cfb779abf5da"
     },
     "launcher/src/project.rs": {
       "bytes": 131631,
@@ -2354,8 +2354,8 @@
       "sha256": "1cbc59ecec2f1f491c87680a199b26605f57aa9ea29a77fb1695deee920f74eb"
     },
     "release/scripts/test_installed_e2e.py": {
-      "bytes": 47551,
-      "sha256": "7abde3fb1b4d7fc0e9d4c2a9bf446ee057cde5efe91431eca926594b080cd530"
+      "bytes": 49783,
+      "sha256": "e443b892a15e034cb58cc3e543fa9a063045cd5432322677cac9b5c6fc4845b5"
     },
     "release/scripts/test_verify_build_output.py": {
       "bytes": 24805,
@@ -2371,7 +2371,7 @@
     },
     "release/source-lock.json": {
       "bytes": 362,
-      "sha256": "7b4289c2695d919e8205100914eb310ff4ae17a8d3a721c562fad31559a63373"
+      "sha256": "59ec30430c2cc9a3c300588a8c9ebf49abb6feb4197aed2fb6b201d11b7d216d"
     },
     "rust-toolchain.toml": {
       "bytes": 90,

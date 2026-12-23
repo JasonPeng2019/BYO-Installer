@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -1126,6 +1127,60 @@ def main() -> int:
                 f"expected {expected_custom_data}, got {actual_custom_data}"
             )
         invoke([str(custom_byo), "doctor", "--global"], env=custom_env)
+        # The server's build guidance names the runtime's own launcher copy. Run
+        # from a project with no BYO_HOME, it must use this installation and take
+        # relative folders as the project's, creating nothing in the runtime.
+        custom_runtime = custom_root / "data" / "versions" / expected_version
+        runtime_byo = custom_runtime / custom_byo.name
+        runtime_paths = json.loads(
+            invoke([str(runtime_byo), "paths"], env=custom_env).stdout
+        )
+        if runtime_paths != custom_paths:
+            raise AcceptanceFailure(
+                "runtime launcher copy did not find its custom installation: "
+                f"expected {custom_paths}, got {runtime_paths}"
+            )
+        custom_project = root / "custom location project"
+        custom_project.mkdir()
+        invoke(
+            [str(custom_byo), "init", "--project", str(custom_project)],
+            env=custom_env,
+        )
+        runtime_before = sorted(path.name for path in custom_runtime.iterdir())
+        built = invoke(
+            [
+                str(runtime_byo),
+                "internal",
+                "native-build",
+                "--project-dir",
+                ".",
+                "--build-dir",
+                "build",
+                "--cwd",
+                ".",
+                "--artifact",
+                "note=note.txt",
+                "--",
+                sys.executable,
+                "-c",
+                "open('build/note.txt', 'w').write('built')",
+            ],
+            env=custom_env,
+            cwd=custom_project,
+            timeout=120,
+        )
+        evidence = json.loads(built.stdout.splitlines()[-1])
+        note = custom_project / "build" / "note.txt"
+        if not (
+            note.is_file()
+            and Path(evidence["cwd"]).samefile(custom_project)
+            and Path(evidence["artifacts"]["note"]).samefile(note)
+        ):
+            raise AcceptanceFailure(
+                f"runtime launcher build did not use the project folder: {evidence}"
+            )
+        if sorted(path.name for path in custom_runtime.iterdir()) != runtime_before:
+            raise AcceptanceFailure("native build changed the runtime folder")
         invoke(
             [str(custom_byo), "uninstall", "--global"],
             env=custom_env,

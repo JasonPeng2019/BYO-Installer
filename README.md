@@ -262,6 +262,15 @@ Add `--install-dir <absolute-path>` on macOS/Linux or
 `-InstallDir <absolute-path>` on Windows to use a custom root. The root contains
 `bin`, `data`, `state`, `config`, and `cache`.
 
+A custom root does not move the server's monitoring records. Every installation
+on a user account, custom or default, writes them to one shared per-user folder,
+in its `server_data` and `simulated_remote` subfolders:
+`$env:LOCALAPPDATA\BYO` on Windows, `$HOME/Library/Application Support/BYO` on
+macOS, and `${XDG_DATA_HOME:-$HOME/.local/share}/BYO` on Linux. This is by
+design: the records of one user stay in one place. Two installations on the
+same account therefore share those records, and uninstalling a custom-root
+installation leaves that folder where it is.
+
 On Windows the compiled sidecar resolves its own files in fixed 257-unit
 buffers. Every file under a new runtime's `sidecar` directory, while staged in
 `data\staging\<version>-<16 hex digits>`, must therefore resolve to at most 256
