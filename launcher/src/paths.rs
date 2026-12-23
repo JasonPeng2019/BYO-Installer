@@ -130,9 +130,12 @@ impl ProductPaths {
             )
         })?;
         if locator.schema != 1 || locator.product != "byo" {
-            bail!("unsupported BYO installation locator");
+            bail!(
+                "unsupported BYO installation locator {}",
+                locator_path.display()
+            );
         }
-        locator.paths.validate_absolute()?;
+        locator.paths.validate_absolute(&locator_path)?;
         let expected = locator
             .paths
             .public_launcher()
@@ -172,9 +175,12 @@ impl ProductPaths {
             )
         })?;
         if locator.schema != 1 || locator.product != "byo" {
-            bail!("unsupported BYO installation locator");
+            bail!(
+                "unsupported BYO installation locator {}",
+                locator_path.display()
+            );
         }
-        locator.paths.validate_absolute()?;
+        locator.paths.validate_absolute(&locator_path)?;
         // A record that names another `bin` folder than the one it sits in is
         // stale: the installation was moved or copied. Stop instead of working
         // on whichever installation the per-user default happens to be.
@@ -192,7 +198,7 @@ impl ProductPaths {
         Ok(Some(locator.paths))
     }
 
-    fn validate_absolute(&self) -> Result<()> {
+    fn validate_absolute(&self, locator: &Path) -> Result<()> {
         for (name, path) in [
             ("data", &self.data),
             ("config", &self.config),
@@ -201,7 +207,10 @@ impl ProductPaths {
             ("bin", &self.bin),
         ] {
             if !path.is_absolute() {
-                bail!("installation locator {name} path is not absolute");
+                bail!(
+                    "installation locator {}: {name} path is not absolute",
+                    locator.display()
+                );
             }
         }
         Ok(())
@@ -232,7 +241,7 @@ impl ProductPaths {
     }
 
     pub fn write_install_locator(&self) -> Result<()> {
-        self.validate_absolute()?;
+        self.validate_absolute(&self.install_locator())?;
         crate::manifest::write_json(
             &self.install_locator(),
             &InstallLocator {
