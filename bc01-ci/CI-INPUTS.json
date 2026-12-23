@@ -1,17 +1,17 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "m3-round-4-fixes-20261223-01",
-  "source_parent": "460949bb18164052d6eb7042dcff6891be47aa49",
-  "predecessor_input_sha256": "32ea5abb3aa616a13186c8c5458202ff049b168d4fc841145db69a2fe9f324f8",
+  "candidate": "m3-round-5-fixes-20261223-01",
+  "source_parent": "d137badc8918c8565a9d182c6cb117535537040c",
+  "predecessor_input_sha256": "4a0d70780bb47295b1764e1fbd15b33195b59d6a9695b8a5db14e2854a0a22dc",
   "firmware_export": {
-    "commit": "0cf260d54193d3878dc0e78d08f185a9b8bff2d4",
-    "tree": "537a10761fd00042c1ea49830b2203eac8d719b5"
+    "commit": "bf0068fe857e338dae23aee9f8a7b8d536c4546b",
+    "tree": "4bacdffed8b8de76cd9735d15a261bc2c98d5e3d"
   },
   "installer_source": {
-    "base_commit": "91d163d68e7a8904afb4b5623583acfb89381e13",
+    "base_commit": "e7775cf62d4d78640288f3dd83635cafed3d2da1",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
-  "verification_scope": "Exact source inputs for the 0.1.14 fixes after Module 3's fourth round (a J-Link's last write of a debug call completed before the call returns, supported names and the right tool in register-name refusals, setup-lite refusal that checks the kind of region first and names the route that corrects a confirmed region, discovery refresh retry wording, board_setup plan example with target_tier, ROM advice without set_breakpoint, every result file of the Linux server job kept, install record named in three more launcher errors); product, installed, client, model and hardware checks pending",
+  "verification_scope": "Exact source inputs for the 0.1.14 fixes after Module 3's fifth round (five setup-lite refusals whose closing words give alternatives as one remedy instead of a required sequence, with the refusal test checking those words, and one sentence in the server reference about a J-Link reached through a remote probe server); product, installed, client, model and hardware checks pending",
   "files": {
     ".gitattributes": {
       "bytes": 98,
@@ -178,8 +178,8 @@
       "sha256": "17cf7fb6850342837abdf19d6c8442ba55b64334dd151156f8569ff44ad30935"
     },
     "Firmware MCP New/docs/server-reference.md": {
-      "bytes": 71608,
-      "sha256": "516f0f9e23dd8b5f742b4f0417865e5c7f8f47e5974cc3dfc6ce3bef115897b5"
+      "bytes": 71907,
+      "sha256": "90c1251386aec868e75629eb8fce573b9e2d2bc91382585350045523985fa68f"
     },
     "Firmware MCP New/fallback-support-evidence/README.md": {
       "bytes": 1522,
@@ -1134,8 +1134,8 @@
       "sha256": "d2eac49f351ce0c5466adf115c6e0880a32e783f9e86db0a3a772e6b70a47d1f"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/server.py": {
-      "bytes": 421562,
-      "sha256": "91ffb61b902f93986609892a5dd1a1c20c1c9c9c5cda8fb85daf89efeeec61a4"
+      "bytes": 422509,
+      "sha256": "15d112715801aad8e482ea7ae4df5a8adfd863f72793957fe5dc4d259df2832f"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/services/__init__.py": {
       "bytes": 61,
@@ -1594,8 +1594,8 @@
       "sha256": "dd39948d2257c313d7c60dc77ee64e56840b6f9a707235770c1dbb7ddaca82af"
     },
     "Firmware MCP New/tests/test_lite_protective_overlaps.py": {
-      "bytes": 9975,
-      "sha256": "022495770f4f015f85f0575aaa83d3154b43cbe576085850f316324e72f3dba5"
+      "bytes": 10992,
+      "sha256": "51f95101ada38ee4bbf70864f8b62ae3a2406be47cb7d24df71db336884e44b8"
     },
     "Firmware MCP New/tests/test_manual_permission_helper_runtime.py": {
       "bytes": 4729,
@@ -2371,7 +2371,7 @@
     },
     "release/source-lock.json": {
       "bytes": 362,
-      "sha256": "9b05a1ecb04402d9e20fed908177915bb132952ba2eed4b217fd01b8d048c390"
+      "sha256": "e775d7238546c39787e3a224bbc9c2155d21b491f0b033822c9e2b08089ce2d0"
     },
     "rust-toolchain.toml": {
       "bytes": 90,
