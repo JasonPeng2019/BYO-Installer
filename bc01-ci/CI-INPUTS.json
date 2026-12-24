@@ -1,17 +1,17 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "readme-update-20261223-02",
+  "candidate": "release-links-20261223-03",
   "source_parent": "d137badc8918c8565a9d182c6cb117535537040c",
-  "predecessor_input_sha256": "757bcb75f00145f9130c70435d52d42a2115b945e2b4a13825be779334864d45",
+  "predecessor_input_sha256": "1646e7ad086c6c9e0f95317574d13d759fff2d303bb0b08d9f3296262462a1cb",
   "firmware_export": {
     "commit": "bf0068fe857e338dae23aee9f8a7b8d536c4546b",
     "tree": "4bacdffed8b8de76cd9735d15a261bc2c98d5e3d"
   },
   "installer_source": {
-    "base_commit": "4a760322bd9ee52839155ec82d78059cb57715de",
+    "base_commit": "725b58720b6cc4ad6cf4027e5145cc37d6e0ca91",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
-  "verification_scope": "Exact Installer source inputs for a README update made after the 0.1.14 packages were built; the server pin is unchanged and no package is built from this index",
+  "verification_scope": "Exact Installer source inputs for a documentation update made after 0.1.14 was published; the server pin is unchanged and no package is built from this index",
   "files": {
     ".gitattributes": {
       "bytes": 98,
@@ -1786,8 +1786,8 @@
       "sha256": "ddd765581bc117a092137ae2f362568996c7246ce736226169b77a668f05574f"
     },
     "README.md": {
-      "bytes": 18631,
-      "sha256": "a96e4bb6d40c7a3a80c233cefbf1ea9a97ba4e4052289ed3e87da48a678110dd"
+      "bytes": 18430,
+      "sha256": "8d98bfa2a6b67286f5c58726383b673ff1d99a14e4ea6ee26609916e43b2c344"
     },
     "bc01-ci/.gitattributes": {
       "bytes": 8,
@@ -1830,8 +1830,8 @@
       "sha256": "539ee677c0a3249ab5ada75db43bd96faeb99c76a985c7c98b416beda721f222"
     },
     "docs/code-analysis-release-notes.md": {
-      "bytes": 18193,
-      "sha256": "ee7d7ad3d70bfa5f156f1a0e26719d7c1811b8317fe0bcac747168b9ece3d6c8"
+      "bytes": 18230,
+      "sha256": "a953401125c30395d05ca7ca0b60eccbeb7bbd3d7bd6407a39538c3613e0633a"
     },
     "docs/decisions/0001-supported-platform-baselines.md": {
       "bytes": 851,

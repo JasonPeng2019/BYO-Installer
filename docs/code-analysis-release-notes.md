@@ -4,8 +4,9 @@ These notes describe the accepted configuration. They were first written while t
 Windows x86_64 package was being prepared, so any statement below that something
 is pending or still required describes that time. Since then, 0.1.14 packages have
 been built for Windows x86_64, Linux x86_64, macOS arm64 and macOS x86_64, and
-their installed analysis checks passed on GitHub Actions. Those packages have not
-been published, and existing published releases are unchanged.
+their installed analysis checks passed on GitHub Actions. Those packages are
+published as the unsigned
+[0.1.14 preview](https://github.com/buh07/BYO-Releases/releases/tag/v0.1.14).
 
 ## Migrating firmware verification
 
