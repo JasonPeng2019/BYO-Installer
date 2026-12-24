@@ -10,6 +10,14 @@ The current public build is the unsigned
 It supports macOS 12+ on Apple silicon and Intel, Windows 10 22H2/11 on x86-64,
 and Linux x86-64 with glibc 2.28+.
 
+The source on this branch is newer: version 0.1.14. Packages of 0.1.14 have been
+built but not published, so the download commands below install 0.1.8.
+The rest of this README describes the 0.1.14 source. For the published build, read
+the [0.1.8 README](https://github.com/JasonPeng2019/BYO-Installer/blob/0.1.8/README.md).
+The [product bug list](https://github.com/JasonPeng2019/BYO-Firmware-MCP/blob/chore/Proto-0.04/PRODUCT_BUGLIST.md)
+says which confirmed bugs are fixed in the source and which are still in the
+packages.
+
 ## Install
 
 Choose your computer. Each block downloads the native archive, its SHA-256
@@ -129,6 +137,7 @@ byo init --project /path/to/your/firmware-project
 | `byo doctor` / `byo doctor --global` | Check project or product health |
 | `byo modes` / `byo mode <name>` | List or select a project mode |
 | `byo codex <mode>` / `byo claude <mode>` | Launch a managed client session |
+| `byo workflow tool verify [path]` | Build the firmware project and run its C/C++ analysis |
 | `byo workspace update` | Reapply managed files in one project |
 | `byo update --dry-run` | Resolve a product update without installing it |
 | `byo repair` | Verify the active runtime and reconstruct its launcher |
@@ -136,6 +145,11 @@ byo init --project /path/to/your/firmware-project
 
 Available modes are `firmware` and `firmware-full`. Selecting `firmware-full`
 requires `--allow-full-access`; use it only in a trusted or isolated environment.
+
+`byo workflow tool verify` needs a configured CMake `build` folder, a `Makefile` or
+your own `bin/verify-firmware-local` script to build with, and a C/C++ analysis
+setup in the project; the [code analysis notes](docs/code-analysis-release-notes.md)
+explain the analysis setup.
 
 `byo workspace update` changes one project's managed projection. `byo update`
 changes the shared product runtime and requires a configured signed release
@@ -281,7 +295,7 @@ On Windows the compiled sidecar resolves its own files in fixed 257-unit
 buffers. Every file under a new runtime's `sidecar` directory, while staged in
 `data\staging\<version>-<16 hex digits>`, must therefore resolve to at most 256
 UTF-16 units including the `\\?\` prefix. With a six-character version such as
-0.1.13 and the 0.1.12 sidecar layout (deepest entry 84 units), this allows
+0.1.14 and that version's sidecar layout (deepest entry 84 units), this allows
 an installation root of up to 130 characters. A deeper root is refused before
 anything is staged (installation exits 24, `byo update` exits 40), and the
 error names the path and how much to shorten the root.

@@ -1,17 +1,17 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "open-source-bug-fixes-20261223-01",
+  "candidate": "readme-update-20261223-02",
   "source_parent": "d137badc8918c8565a9d182c6cb117535537040c",
-  "predecessor_input_sha256": "b0471d3890307bb6f5428708f09b895e5a0abb68a0e0a92b919d0ef6acb5e1b1",
+  "predecessor_input_sha256": "757bcb75f00145f9130c70435d52d42a2115b945e2b4a13825be779334864d45",
   "firmware_export": {
     "commit": "bf0068fe857e338dae23aee9f8a7b8d536c4546b",
     "tree": "4bacdffed8b8de76cd9735d15a261bc2c98d5e3d"
   },
   "installer_source": {
-    "base_commit": "c3102982b95acb4841886c710c0e658d0fe43c12",
+    "base_commit": "4a760322bd9ee52839155ec82d78059cb57715de",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
-  "verification_scope": "Exact Installer source inputs for one launcher error message (record-review --kind diff names the missing Git repository) and documentation corrections made after the 0.1.14 packages were built; the server pin is unchanged and no package is built from this index",
+  "verification_scope": "Exact Installer source inputs for a README update made after the 0.1.14 packages were built; the server pin is unchanged and no package is built from this index",
   "files": {
     ".gitattributes": {
       "bytes": 98,
@@ -1786,8 +1786,8 @@
       "sha256": "ddd765581bc117a092137ae2f362568996c7246ce736226169b77a668f05574f"
     },
     "README.md": {
-      "bytes": 17714,
-      "sha256": "ebc7750ba32c2138e313e4a19a61a27c5e318a6fa0b0a4961526606875c42df3"
+      "bytes": 18631,
+      "sha256": "a96e4bb6d40c7a3a80c233cefbf1ea9a97ba4e4052289ed3e87da48a678110dd"
     },
     "bc01-ci/.gitattributes": {
       "bytes": 8,
