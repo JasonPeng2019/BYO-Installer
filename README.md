@@ -325,15 +325,16 @@ Linux uses the pinned glibc 2.28 builder and measured GCC runtime inputs. macOS
 uses matching native ARM or Intel runners and ships thin native images.
 See [native analysis build and test instructions](docs/code-analysis-native-build.md)
 for inputs, commands, artifact verification and the two-runner smoke test.
-See the [pending analysis release notes](docs/code-analysis-release-notes.md) for
+See the [code analysis notes](docs/code-analysis-release-notes.md) for
 mandatory target-aware Cppcheck configuration, saved-file semantic query scope,
-recovery steps and the measured Windows source-path limit. The previous Windows
-delivery has its own acceptance record. Native build and runtime results for this
-portability candidate must be established by its exact GitHub Actions receipts;
-source implementation alone does not establish a passing native build.
+recovery steps and the measured Windows source-path limit. Build and runtime
+results belong to one exact commit and its GitHub Actions run; source code alone
+does not show that a native build passes.
 
 ## Reference
 
+- [Product bug list](https://github.com/JasonPeng2019/BYO-Firmware-MCP/blob/chore/Proto-0.04/PRODUCT_BUGLIST.md):
+  confirmed bugs in the server and the Installer, and which versions have the fix
 - [Complete architecture and installation design](install_guide.md)
 - [Installer ↔ sidecar contract](docs/sidecar-contract.md)
 - [Release architecture decisions](docs/decisions/README.md)

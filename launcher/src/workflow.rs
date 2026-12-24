@@ -704,6 +704,39 @@ fn check_review_choice(name: &str, value: &str, accepted: &[&str]) -> Result<()>
     Ok(())
 }
 
+/// Capture the Git diff a review covered, or say why Git could not supply one.
+fn reviewed_diff(project: &Path, staged: bool) -> Result<Vec<u8>> {
+    let git = |arguments: &[&str]| -> Result<std::process::Output> {
+        Command::new("git")
+            .args(arguments)
+            .current_dir(project)
+            .stdin(Stdio::null())
+            .output()
+            .context("record-review --kind diff could not run git; check that Git is installed")
+    };
+    // Outside a repository `git diff` prints its usage text, so ask this first.
+    let repository = git(&["rev-parse", "--git-dir"])?;
+    if !repository.status.success() {
+        bail!(
+            "record-review --kind diff needs the project to be a Git repository Git can read; \
+             if it is not one yet, run `git init` in it. Git said: {}",
+            String::from_utf8_lossy(&repository.stderr).trim()
+        );
+    }
+    let diff = if staged {
+        git(&["diff", "--cached"])?
+    } else {
+        git(&["diff"])?
+    };
+    if !diff.status.success() {
+        bail!(
+            "failed to capture reviewed git diff. Git said: {}",
+            String::from_utf8_lossy(&diff.stderr).trim()
+        );
+    }
+    Ok(diff.stdout)
+}
+
 fn tool_record_review(project: &Path, arguments: &[String]) -> Result<i32> {
     let required = |name: &str| -> Result<String> {
         argument_value(arguments, name)?
@@ -763,20 +796,7 @@ fn tool_record_review(project: &Path, arguments: &[String]) -> Result<i32> {
             MAX_WORKFLOW_FILE_BYTES,
         )?
     } else {
-        let mut command = Command::new("git");
-        command.arg("diff");
-        if scope == "staged" {
-            command.arg("--cached");
-        }
-        let output = command
-            .current_dir(project)
-            .stdin(Stdio::null())
-            .output()
-            .context("failed to capture reviewed git diff")?;
-        if !output.status.success() {
-            bail!("failed to capture reviewed git diff");
-        }
-        output.stdout
+        reviewed_diff(project, scope == "staged")?
     };
     let active = crate::project::capsule_mode(project)?;
     if let Some(requested) = argument_value(arguments, "--mode")? {
@@ -1292,5 +1312,22 @@ mod tests {
         assert!(wrong.contains("--origin must be one of forked, fallback, cross-family"));
         assert!(wrong.contains("not `subagent`"));
         assert!(wrong.contains("--transcript <file|->"));
+    }
+
+    #[test]
+    fn record_review_diff_says_the_project_needs_git() {
+        let project =
+            std::env::temp_dir().join(format!("byo-review-{:016x}", rand::random::<u64>()));
+        std::fs::create_dir(&project).unwrap();
+        let project = project.canonicalize().unwrap();
+        std::fs::write(project.join("review.md"), "VERDICT: SHIP\n").unwrap();
+        let request = "--kind diff --origin forked --scope staged --transcript review.md";
+        let arguments: Vec<String> = request.split(' ').map(String::from).collect();
+        let refused = tool_record_review(&project, &arguments).unwrap_err();
+        let refused = refused.to_string();
+        assert!(refused.contains("--kind diff needs the project to be a Git repository"));
+        assert!(refused.contains("run `git init`"));
+        assert!(refused.contains("Git said: fatal:"));
+        std::fs::remove_dir_all(project).unwrap();
     }
 }

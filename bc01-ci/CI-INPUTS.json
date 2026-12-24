@@ -1,17 +1,17 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "m3-round-5-fixes-20261223-01",
+  "candidate": "open-source-bug-fixes-20261223-01",
   "source_parent": "d137badc8918c8565a9d182c6cb117535537040c",
-  "predecessor_input_sha256": "4a0d70780bb47295b1764e1fbd15b33195b59d6a9695b8a5db14e2854a0a22dc",
+  "predecessor_input_sha256": "b0471d3890307bb6f5428708f09b895e5a0abb68a0e0a92b919d0ef6acb5e1b1",
   "firmware_export": {
     "commit": "bf0068fe857e338dae23aee9f8a7b8d536c4546b",
     "tree": "4bacdffed8b8de76cd9735d15a261bc2c98d5e3d"
   },
   "installer_source": {
-    "base_commit": "e7775cf62d4d78640288f3dd83635cafed3d2da1",
+    "base_commit": "c3102982b95acb4841886c710c0e658d0fe43c12",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
-  "verification_scope": "Exact source inputs for the 0.1.14 fixes after Module 3's fifth round (five setup-lite refusals whose closing words give alternatives as one remedy instead of a required sequence, with the refusal test checking those words, and one sentence in the server reference about a J-Link reached through a remote probe server); product, installed, client, model and hardware checks pending",
+  "verification_scope": "Exact Installer source inputs for one launcher error message (record-review --kind diff names the missing Git repository) and documentation corrections made after the 0.1.14 packages were built; the server pin is unchanged and no package is built from this index",
   "files": {
     ".gitattributes": {
       "bytes": 98,
@@ -1786,8 +1786,8 @@
       "sha256": "ddd765581bc117a092137ae2f362568996c7246ce736226169b77a668f05574f"
     },
     "README.md": {
-      "bytes": 17641,
-      "sha256": "14b84c8dbc8c930694807bc2a7c5b62cc2e068c32ff6b7e1b78083abff383dde"
+      "bytes": 17714,
+      "sha256": "ebc7750ba32c2138e313e4a19a61a27c5e318a6fa0b0a4961526606875c42df3"
     },
     "bc01-ci/.gitattributes": {
       "bytes": 8,
@@ -1830,8 +1830,8 @@
       "sha256": "539ee677c0a3249ab5ada75db43bd96faeb99c76a985c7c98b416beda721f222"
     },
     "docs/code-analysis-release-notes.md": {
-      "bytes": 18182,
-      "sha256": "582143337a9144196e31b880685e85480a586d4882a28c9ac8620639fca019da"
+      "bytes": 18193,
+      "sha256": "ee7d7ad3d70bfa5f156f1a0e26719d7c1811b8317fe0bcac747168b9ece3d6c8"
     },
     "docs/decisions/0001-supported-platform-baselines.md": {
       "bytes": 851,
@@ -2030,8 +2030,8 @@
       "sha256": "98ea92cd6289d424bca0cb6856a3d28a0acf1a2194088c306802b76b4ec9634f"
     },
     "launcher/src/workflow.rs": {
-      "bytes": 45565,
-      "sha256": "2af13eb571aa845e9e0caa08ff15396a95b8c41907b6b040aabe27cd4293efc6"
+      "bytes": 47294,
+      "sha256": "86c0e31e3d0bf5d7970eb470b2069dfa193466db34d69946675f461a5da36ea5"
     },
     "launcher/tests/fixtures/code-analysis/.gitattributes": {
       "bytes": 8,

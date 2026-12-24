@@ -1,12 +1,11 @@
-# Windows code analysis: pending release
+# C/C++ code analysis notes
 
-These notes describe the accepted configuration and the Windows x86_64 packaging
-work in progress. A locally built unsigned archive is a packaging candidate;
-acceptance requires checks against its exact final bytes and integrated source.
-Required installed Windows tests, clean-host validation, independent testing
-and read-only review remain incomplete.
-Other platforms are unverified for this change. Existing published releases are
-unchanged.
+These notes describe the accepted configuration. They were first written while the
+Windows x86_64 package was being prepared, so any statement below that something
+is pending or still required describes that time. Since then, 0.1.14 packages have
+been built for Windows x86_64, Linux x86_64, macOS arm64 and macOS x86_64, and
+their installed analysis checks passed on GitHub Actions. Those packages have not
+been published, and existing published releases are unchanged.
 
 ## Migrating firmware verification
 
