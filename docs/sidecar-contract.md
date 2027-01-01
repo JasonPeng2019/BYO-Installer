@@ -5,10 +5,11 @@ This is the versioned interface between the Rust `byo` launcher (this repo,
 `JasonPeng2019/BYO-Firmware-MCP` (`pyocd-debug-mcp`). A firmware change that
 breaks any clause below must bump the relevant number here **and** in the
 firmware source, so the break is visible at review and caught in CI rather than
-on a customer's machine.
+on a customer's machine. The one exception is the internal command
+`manual-permission` ([2.4](#24-manual-permission-internal-hidden)).
 
 - **Status:** Accepted / in force for installer `0.1.x`.
-- **Last updated:** 2026-09-17.
+- **Last updated:** 2027-01-01.
 - **Authoritative version numbers:** the constants in
   `Firmware MCP New/src/pyocd_debug_mcp/sidecar.py`
   (`SIDECAR_PROTOCOL`, `WORKER_PROTOCOL`, `WORKFLOW_PROTOCOL`, `CAPSULE_SCHEMA`,
@@ -73,8 +74,9 @@ manual-permission --project-root <dir> --runtime-root <dir> --launcher-version <
 
 Only `byo workflow tool manual-permission --project <dir> -- ...` may launch
 this command. The launcher validates the selected project and forwards the
-current action bindings; the sidecar validates its contract and applies the
-manual record/claim protocol of the named server session. `--server-run-id` is
+current action bindings; the sidecar validates its contract and records the
+approval for the named server session, whose server must still be running.
+`--server-run-id` is
 that session's `manual_permissions.server_run_id` from `get_capabilities`: every
 session keeps its own approvals, in
 `.agent-workspace/runtime/manual-permissions/<server_run_id>/`, and they end with
@@ -82,6 +84,12 @@ it. A new approval replaces one that was not used yet; it is refused while the
 approved action is running. The command writes exactly one JSON object to stdout
 and returns nonzero for a refusal. The sidecar binary itself remains a
 private implementation detail, not a human-facing command.
+
+The arguments of this command change together with the launcher of the same
+version and need no new number. Both come in one package, and the sidecar
+refuses a launcher of another version. A new `sidecar_protocol` would do harm:
+launchers of 0.1.14 and older refuse every release whose number is not `1`, so
+people could no longer update or go back to an earlier version.
 
 ## 3. Runtime behaviour clauses
 
@@ -149,7 +157,8 @@ still honours this contract.
 - Changing any clause (a new required `serve` argument, a stdout framing change,
   a new required data file, a resolution rule) is **breaking**: bump the owning
   number in `sidecar.py`, update this table, and update the launcher's
-  enforcement (`sidecar_self_test` / `manifest.rs`) in the same release.
+  enforcement (`sidecar_self_test` / `manifest.rs`) in the same release. The
+  arguments of `manual-permission` are the exception described in 2.4.
 - The firmware repo should run `self-test` from **outside** any source checkout
   (see PLAN.md §5b) so a cwd/`.env`/data-file regression fails at firmware CI,
   before an installer is ever cut.
