@@ -8,6 +8,6 @@
   "firmware_mcp": {
     "repository": "JasonPeng2019/BYO-Firmware-MCP",
     "branch": "chore/Proto-0.04",
-    "commit": "6efe07b9c4d8be2cc7e6ae54e0846110e12411c8"
+    "commit": "511d576dc68c057716ec69d8e28ed65a275ac479"
   }
 }
