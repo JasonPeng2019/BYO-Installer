@@ -1,14 +1,14 @@
 {
   "schema": "canonical-exact-source-inputs/v1",
-  "candidate": "plan0115-m2-connection-memory-flash-r3",
-  "source_parent": "b6530107ae64b42bc15fa68488891973dfbd650e",
-  "predecessor_input_sha256": "e027f90833116e1a4bca995e20fa0fc40c9975debb13f937b357bcc758a74a07",
+  "candidate": "plan0115-m2-connection-memory-flash-r4",
+  "source_parent": "8703eae9978338abbb4334206e7e14fafac71c6b",
+  "predecessor_input_sha256": "65c167fadc24aa31ef37033e0354eeff87ff400e6c6c77a5a1bf74f9195b3fe0",
   "firmware_export": {
-    "commit": "511d576dc68c057716ec69d8e28ed65a275ac479",
-    "tree": "a552c17efd136164a63934b97049dcc840de83c2"
+    "commit": "5b264cd9201c4a0e31e1dac6d4b1360a5bdcd887",
+    "tree": "f43d36c8b59e52daa37a42f859a8df2f13efc10d"
   },
   "installer_source": {
-    "base_commit": "75a0a16080572a34c35b37cc62d3f909492c33b5",
+    "base_commit": "562591b46a54cc34292e04f4ccf0fb63343b0d6d",
     "current_commit": "GITHUB_SHA; exact checkout bound by committed input index"
   },
   "verification_scope": "Module 2 second repair. Connection, memory and flashing. Exact Installer and firmware inputs for GitHub quality checks. No package build.",
@@ -1142,8 +1142,8 @@
       "sha256": "3d94475e4ca9eeeb41ddd9e0169b8b9258d113ffefd7001739b88f8f8c03511d"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/server.py": {
-      "bytes": 458305,
-      "sha256": "49624acf9037baf2e4d5fd35d95557f53bb7f4f036254bffa56ea2b68baa6c72"
+      "bytes": 458629,
+      "sha256": "3c54a9a036f43722f04042ad0b0a0ffe1244c4d870ec31b49157f42a4ddffd34"
     },
     "Firmware MCP New/src/pyocd_debug_mcp/services/__init__.py": {
       "bytes": 61,
@@ -1710,8 +1710,8 @@
       "sha256": "3412b645944a1253daf61241a9b4dfa1665a11b22820fe5f31d3b8a2a8eacaf3"
     },
     "Firmware MCP New/tests/test_tiered_acceptance_lite.py": {
-      "bytes": 49172,
-      "sha256": "67745e312bab1b5d452176128b88498d408a50fac26e778cadca062eb3f4e7d4"
+      "bytes": 49648,
+      "sha256": "ceb0b2112bf7b5b14180506a773825f91b3a76f67d1ac372bc58bdef0ee2037a"
     },
     "Firmware MCP New/tests/test_tiered_acceptance_matrix.py": {
       "bytes": 10882,
@@ -2387,7 +2387,7 @@
     },
     "release/source-lock.json": {
       "bytes": 362,
-      "sha256": "644b2aaaab9f718acfe2159c916a00b376ab38a57386857f963494bdebdfbd40"
+      "sha256": "b2bd3dcdb7a187939c60cb52121fb1cfbcf2d4b401c309e5c43353dd10415ee5"
     },
     "rust-toolchain.toml": {
       "bytes": 90,
