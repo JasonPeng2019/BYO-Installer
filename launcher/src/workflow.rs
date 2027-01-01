@@ -24,6 +24,7 @@ const RECORD_REVIEW_USAGE: &str = "usage: byo workflow tool record-review --kind
 
 #[derive(Debug, PartialEq, Eq)]
 struct ManualPermissionRequest {
+    server_run_id: String,
     action: String,
     board_id: String,
     policy_digest: String,
@@ -131,10 +132,22 @@ fn valid_sha256(value: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
+/// The ID names the folder that holds the approvals of one server session.
+fn valid_session_id(value: &str) -> bool {
+    value.len() <= 128
+        && value.starts_with(|first: char| first.is_ascii_alphanumeric())
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
+}
+
 fn parse_manual_permission_arguments(arguments: &[String]) -> Result<ManualPermissionRequest> {
     let arguments = arguments
         .strip_prefix(&["--".to_string()])
         .unwrap_or(arguments);
+    let server_run_id = argument_value(arguments, "--server-run-id")?.context(
+        "--server-run-id is required: pass manual_permissions.server_run_id from get_capabilities",
+    )?;
     let action = argument_value(arguments, "--action")?.context("--action is required")?;
     let board_id = argument_value(arguments, "--board-id")?.context("--board-id is required")?;
     let policy_digest =
@@ -143,6 +156,7 @@ fn parse_manual_permission_arguments(arguments: &[String]) -> Result<ManualPermi
     let positional = positional_arguments(
         arguments,
         &[
+            "--server-run-id",
             "--action",
             "--board-id",
             "--policy-digest",
@@ -151,6 +165,7 @@ fn parse_manual_permission_arguments(arguments: &[String]) -> Result<ManualPermi
         &[],
     )?;
     if !positional.is_empty()
+        || !valid_session_id(&server_run_id)
         || !matches!(action.as_str(), "downgrade" | "mass-erase")
         || board_id.trim().is_empty()
         || board_id.len() > 512
@@ -158,7 +173,7 @@ fn parse_manual_permission_arguments(arguments: &[String]) -> Result<ManualPermi
         || !valid_sha256(&policy_digest)
     {
         bail!(
-            "usage: byo workflow tool manual-permission --project <project> -- --action <downgrade|mass-erase> --board-id <id> --policy-digest <sha256> [--binding-digest <sha256>]"
+            "usage: byo workflow tool manual-permission --project <project> -- --server-run-id <id> --action <downgrade|mass-erase> --board-id <id> --policy-digest <sha256> [--binding-digest <sha256>]"
         );
     }
     match (action.as_str(), binding_digest.as_deref()) {
@@ -167,6 +182,7 @@ fn parse_manual_permission_arguments(arguments: &[String]) -> Result<ManualPermi
         _ => bail!("manual-permission bindings do not match the requested action"),
     }
     Ok(ManualPermissionRequest {
+        server_run_id,
         action,
         board_id,
         policy_digest,
@@ -845,6 +861,8 @@ fn tool_manual_permission(
         .arg(env!("CARGO_PKG_VERSION"))
         .arg("--workflow-protocol")
         .arg(runtime.release.workflow_protocol.to_string())
+        .arg("--server-run-id")
+        .arg(&request.server_run_id)
         .arg("--action")
         .arg(&request.action)
         .arg("--board-id")
@@ -1248,6 +1266,8 @@ mod tests {
     #[test]
     fn manual_permission_arguments_are_closed_and_action_bound() {
         let request = parse_manual_permission_arguments(&[
+            "--server-run-id".to_string(),
+            "run-20270101T120000Z-0a1b2c3d".to_string(),
             "--action".to_string(),
             "mass-erase".to_string(),
             "--board-id".to_string(),
@@ -1259,6 +1279,7 @@ mod tests {
         ])
         .expect("valid manual-permission request");
         let expected_binding = "b".repeat(64);
+        assert_eq!(request.server_run_id, "run-20270101T120000Z-0a1b2c3d");
         assert_eq!(request.action, "mass-erase");
         assert_eq!(request.board_id, "board-1");
         assert_eq!(request.policy_digest, "a".repeat(64));
@@ -1267,36 +1288,28 @@ mod tests {
             Some(expected_binding.as_str())
         );
 
-        assert!(parse_manual_permission_arguments(&[
-            "--action".to_string(),
-            "downgrade".to_string(),
-            "--board-id".to_string(),
-            "board-1".to_string(),
-            "--policy-digest".to_string(),
-            "a".repeat(64),
-            "--binding-digest".to_string(),
-            "b".repeat(64),
-        ])
-        .is_err());
-        assert!(parse_manual_permission_arguments(&[
-            "--action".to_string(),
-            "downgrade".to_string(),
-            "--board-id".to_string(),
-            "board-1".to_string(),
-            "--policy-digest".to_string(),
-            "not-a-digest".to_string(),
-        ])
-        .is_err());
-        assert!(parse_manual_permission_arguments(&[
-            "--action".to_string(),
-            "downgrade".to_string(),
-            "--board-id".to_string(),
-            "board-1".to_string(),
-            "--policy-digest".to_string(),
-            "a".repeat(64),
-            "unexpected".to_string(),
-        ])
-        .is_err());
+        let downgrade = |session: &[&str], policy: &str, extra: &[&str]| {
+            let named = ["--action", "downgrade", "--board-id", "board-1"];
+            let arguments: Vec<String> = [session, &named, &["--policy-digest", policy], extra]
+                .concat()
+                .into_iter()
+                .map(String::from)
+                .collect();
+            parse_manual_permission_arguments(&arguments)
+        };
+        let (session, policy) = (["--server-run-id", "run-1"], "a".repeat(64));
+        assert!(downgrade(&session, &policy, &[]).is_ok());
+        let binding = "b".repeat(64);
+        assert!(downgrade(&session, &policy, &["--binding-digest", &binding]).is_err());
+        assert!(downgrade(&session, "not-a-digest", &[]).is_err());
+        assert!(downgrade(&session, &policy, &["unexpected"]).is_err());
+
+        // An approval belongs to one session, so the command never guesses which.
+        let missing = downgrade(&[], &policy, &[]).unwrap_err().to_string();
+        assert!(missing.contains("manual_permissions.server_run_id from get_capabilities"));
+        for wrong in ["", "..", "../run-1", "run/1", "run 1"] {
+            assert!(downgrade(&["--server-run-id", wrong], &policy, &[]).is_err());
+        }
     }
 
     #[test]

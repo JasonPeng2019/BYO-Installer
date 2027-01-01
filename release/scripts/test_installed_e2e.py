@@ -849,6 +849,9 @@ def main() -> int:
         phase("exercise MCP and manual-permission route")
         mcp = start_initialized_mcp(byo, project, env, expected_version)
         try:
+            # The only running session owns the only folder of approvals.
+            approvals = project / ".agent-workspace/runtime/manual-permissions"
+            (session,) = (path.name for path in approvals.iterdir())
             manual_command = [
                 str(byo),
                 "workflow",
@@ -857,6 +860,8 @@ def main() -> int:
                 "--project",
                 str(project),
                 "--",
+                "--server-run-id",
+                session,
                 "--action",
                 "downgrade",
                 "--board-id",
@@ -872,10 +877,17 @@ def main() -> int:
                 raise AcceptanceFailure(
                     "installed manual-permission route did not return one unlock result"
                 )
-            repeated = invoke(manual_command, env=env, expected=1)
+            repeated = json.loads(invoke(manual_command, env=env).stdout)
             if (
-                len(repeated.stdout.splitlines()) != 1
-                or json.loads(repeated.stdout).get("code") != "manual/already-reserved"
+                repeated.get("status") != "manual_grant_unlocked"
+                or repeated["grant_id"] == json.loads(manual.stdout)["grant_id"]
+            ):
+                raise AcceptanceFailure("a new approval did not replace the unused one")
+            manual_command[manual_command.index(session)] = "run-ended"
+            refused = invoke(manual_command, env=env, expected=1)
+            if (
+                len(refused.stdout.splitlines()) != 1
+                or json.loads(refused.stdout).get("code") != "manual/missing"
             ):
                 raise AcceptanceFailure(
                     "installed manual-permission route did not return one refusal result"
@@ -922,6 +934,8 @@ def main() -> int:
                 )
         finally:
             stop_mcp(mcp)
+        if list(approvals.iterdir()):
+            raise AcceptanceFailure("the approvals did not end with their session")
         if list((home / "state" / "leases").glob("*.json")):
             raise AcceptanceFailure("runtime lease remained after MCP exit")
         invoke(

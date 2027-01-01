@@ -68,14 +68,19 @@ an operator.
 ### 2.4 `manual-permission` (internal, hidden)
 
 ```
-manual-permission --project-root <dir> --runtime-root <dir> --launcher-version <str> --workflow-protocol <int> --action <downgrade|mass-erase> --board-id <id> --policy-digest <sha256> [--binding-digest <sha256>]
+manual-permission --project-root <dir> --runtime-root <dir> --launcher-version <str> --workflow-protocol <int> --server-run-id <id> --action <downgrade|mass-erase> --board-id <id> --policy-digest <sha256> [--binding-digest <sha256>]
 ```
 
 Only `byo workflow tool manual-permission --project <dir> -- ...` may launch
 this command. The launcher validates the selected project and forwards the
 current action bindings; the sidecar validates its contract and applies the
-current-epoch manual record/claim protocol. It writes exactly one JSON object to
-stdout and returns nonzero for a refusal. The sidecar binary itself remains a
+manual record/claim protocol of the named server session. `--server-run-id` is
+that session's `manual_permissions.server_run_id` from `get_capabilities`: every
+session keeps its own approvals, in
+`.agent-workspace/runtime/manual-permissions/<server_run_id>/`, and they end with
+it. A new approval replaces one that was not used yet; it is refused while the
+approved action is running. The command writes exactly one JSON object to stdout
+and returns nonzero for a refusal. The sidecar binary itself remains a
 private implementation detail, not a human-facing command.
 
 ## 3. Runtime behaviour clauses

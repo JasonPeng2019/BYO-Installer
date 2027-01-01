@@ -629,8 +629,12 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
                 for path in before_startup.keys() | before_project.keys()
                 if before_startup.get(path) != before_project.get(path)
             }
-            assert startup_changes <= MANUAL_PERMISSION_FILES, startup_changes
             health = server.tool("server_health_check", {})
+            # Every server start keeps its own manual-permission records here.
+            session = MANUAL_PERMISSIONS + health["run_id"] + "/"
+            assert startup_changes <= {
+                session + name for name in MANUAL_PERMISSION_FILES
+            }, startup_changes
             assert health["narrative_logging"] == (
                 "enabled" if profile == "personal" else "not_built"
             ), health
@@ -645,7 +649,7 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
             assert f"- run_id: {run_id}\n" in guidance, guidance
             for name in ("downgrade.json", "mass-erase.json"):
                 permission = json.loads(
-                    (root / MANUAL_PERMISSIONS / name).read_text(encoding="utf-8")
+                    (root / session / name).read_text(encoding="utf-8")
                 )
                 assert (permission["state"], permission["server_run_id"]) == (
                     "locked",
@@ -748,8 +752,13 @@ def test_compiled_profile_forwarding_passivity_and_private_records(
             assert "inside the BYO runtime" in refused["message"], refused
             assert not (lab.runtime / "must-not-create").exists()
             assert snapshot(lab.runtime) == before_runtime
-        # No exception here: a confirmed clangd stop also removes its receipt.
-        assert protected_project(root) == after_collection
+        # A confirmed clangd stop also removes its receipt, and the session's
+        # manual-permission records end with it.
+        assert protected_project(root) == {
+            path: sha
+            for path, sha in after_collection.items()
+            if not path.startswith(session)
+        }
         # Delivery may move this session's ledger within the store, never drop it.
         records = [
             json.loads(line)
@@ -953,11 +962,12 @@ static_assert(spin() != 1u, "bounded only by the step limit");
 """
 
 
-# Every server start resets its own manual-permission epoch in these files.
 MANUAL_PERMISSIONS = ".agent-workspace/runtime/manual-permissions/"
 MANUAL_PERMISSION_FILES = {
-    MANUAL_PERMISSIONS + name
-    for name in (".protocol.lock", "epoch.json", "downgrade.json", "mass-erase.json")
+    ".protocol.lock",
+    "epoch.json",
+    "downgrade.json",
+    "mass-erase.json",
 }
 
 
